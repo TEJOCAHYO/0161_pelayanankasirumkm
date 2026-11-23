@@ -175,4 +175,30 @@ interface ApiService {
         @Body request: ExpenseCategoryRequest
     ): Response<ApiResponse<ExpenseCategoryDto>>
 
-  }
+    @DELETE("expense-categories/{id}")
+    suspend fun deleteExpenseCategory(
+        @Path("id") id: Long
+    ): Response<ApiResponse<Any>>
+
+    // ==========================================
+    // EXPENSES
+    // ==========================================
+
+    @GET("expenses")
+    suspend fun getExpenses(
+        @Query("search") search: String?,
+        @Query("tanggal") date: String?,
+        @Query("category_id") categoryId: Long?
+    ): Response<ApiResponse<List<ExpenseDto>>>
+
+    @GET("expenses/{id}")
+    suspend fun getExpenseById(
+        @Path("id") id: Long
+    ): Response<ApiResponse<ExpenseDto>>
+
+    @POST("expenses")
+    suspend fun createExpense(
+        @Body request: CreateExpenseRequest
+    ): Response<ApiResponse<ExpenseDto>>
+
+   
