@@ -201,4 +201,38 @@ interface ApiService {
         @Body request: CreateExpenseRequest
     ): Response<ApiResponse<ExpenseDto>>
 
-   
+    @PUT("expenses/{id}")
+    suspend fun updateExpense(
+        @Path("id") id: Long,
+        @Body request: UpdateExpenseRequest
+    ): Response<ApiResponse<ExpenseDto>>
+
+    @DELETE("expenses/{id}")
+    suspend fun cancelExpense(
+        @Path("id") id: Long
+    ): Response<ApiResponse<Any>>
+
+    // ==========================================
+    // DAILY CASH CLOSING
+    // ==========================================
+
+    @GET("cash-closings")
+    suspend fun getCashRecap(
+        @Query("tanggal") date: String
+    ): Response<ApiResponse<CashRecapResponseDto>>
+
+    @POST("cash-closings")
+    suspend fun closeCash(
+        @Body request: CloseCashRequest
+    ): Response<ApiResponse<DailyCashClosingDto>>
+
+    @POST("cash-closings/{id}/reopen")
+    suspend fun reopenCash(
+        @Path("id") id: Long,
+        @Body request: ReopenCashRequest
+    ): Response<ApiResponse<DailyCashClosingDto>>
+
+    // ==========================================
+    // REPORTS & ACTIVITY LOGS
+    // ==========================================
+
