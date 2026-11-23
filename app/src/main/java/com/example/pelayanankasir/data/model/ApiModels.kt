@@ -125,4 +125,138 @@ data class CreateMenuRequest(
     @SerializedName("nama_menu")
     val name: String,
     @SerializedName("harga")
-   
+    val sellingPrice: Double,
+    @SerializedName("harga_modal")
+    val costPrice: Double? = null,
+    val status: String = "Tersedia",
+    val tersedia: Boolean = true,
+    @SerializedName("deskripsi")
+    val description: String? = null,
+    @SerializedName("foto_path")
+    val imagePath: String? = null
+)
+
+data class UpdateMenuRequest(
+    @SerializedName("kategori_id")
+    val categoryId: Long?,
+    @SerializedName("nama_menu")
+    val name: String,
+    @SerializedName("harga")
+    val sellingPrice: Double,
+    @SerializedName("harga_modal")
+    val costPrice: Double? = null,
+    val status: String = "Tersedia",
+    val tersedia: Boolean = true,
+    @SerializedName("deskripsi")
+    val description: String? = null,
+    @SerializedName("foto_path")
+    val imagePath: String? = null
+)
+
+// ==========================================
+// SALES TRANSACTIONS
+// ==========================================
+
+data class CreateTransactionItemRequest(
+    @SerializedName("menu_id")
+    val menuId: Long,
+    @SerializedName("jumlah")
+    val quantity: Int,
+    @SerializedName("catatan")
+    val note: String? = null
+)
+
+data class CreateTransactionRequest(
+    @SerializedName("jenis_layanan")
+    val serviceType: String = "DINE_IN",
+    @SerializedName("metode_pembayaran")
+    val paymentMethod: String = "TUNAI",
+    @SerializedName("diskon")
+    val discount: Double = 0.0,
+    @SerializedName("jumlah_bayar")
+    val amountPaid: Double,
+    @SerializedName("catatan")
+    val note: String? = null,
+    val items: List<CreateTransactionItemRequest>
+)
+
+data class UpdateTransactionRequest(
+    @SerializedName("jenis_layanan")
+    val serviceType: String = "DINE_IN",
+    @SerializedName("metode_pembayaran")
+    val paymentMethod: String = "TUNAI",
+    @SerializedName("diskon")
+    val discount: Double = 0.0,
+    @SerializedName("jumlah_bayar")
+    val amountPaid: Double,
+    @SerializedName("catatan")
+    val note: String? = null,
+    val items: List<CreateTransactionItemRequest>
+)
+
+data class TransactionItemDto(
+    val id: Long = 0L,
+    @SerializedName("menuId", alternate = ["menu_id"])
+    val menuId: Long = 0L,
+    @SerializedName("menuName", alternate = ["menu_name", "nama_menu", "namaMenu"])
+    val menuName: String = "",
+    @SerializedName("quantity", alternate = ["jumlah"])
+    val quantity: Int = 0,
+    @SerializedName("unitPrice", alternate = ["unit_price", "harga_satuan", "hargaSatuan", "harga"])
+    val unitPrice: Double = 0.0,
+    val subtotal: Double = 0.0,
+    @SerializedName("note", alternate = ["catatan"])
+    val note: String? = null
+)
+
+data class SalesTransactionDto(
+    val id: Long = 0L,
+    @SerializedName("transactionNumber", alternate = ["transaction_number", "receiptNumber", "receipt_number", "nomor_struk", "kode_transaksi"])
+    val transactionNumber: String = "",
+    @SerializedName("userId", alternate = ["user_id", "pengguna_id"])
+    val userId: Long = 0L,
+    @SerializedName("cashierName", alternate = ["cashier_name", "nama_kasir", "namaKasir"])
+    val cashierName: String = "",
+    @SerializedName("serviceType", alternate = ["service_type", "jenis_layanan"])
+    val serviceType: String = "DINE_IN",
+    @SerializedName("paymentMethod", alternate = ["payment_method", "metode_pembayaran"])
+    val paymentMethod: String = "TUNAI",
+    val subtotal: Double = 0.0,
+    @SerializedName("discount", alternate = ["diskon"])
+    val discount: Double = 0.0,
+    @SerializedName("grandTotal", alternate = ["grand_total", "totalAmount", "total_amount", "total_harga", "total"])
+    val grandTotal: Double = 0.0,
+    @SerializedName("amountPaid", alternate = ["amount_paid", "uang_diterima", "jumlah_bayar"])
+    val amountPaid: Double = 0.0,
+    @SerializedName("changeAmount", alternate = ["change_amount", "kembalian"])
+    val changeAmount: Double = 0.0,
+    val status: String = "SELESAI",
+    @SerializedName("cancelReason", alternate = ["cancel_reason", "alasan_batal"])
+    val cancelReason: String? = null,
+    @SerializedName("note", alternate = ["catatan"])
+    val note: String? = null,
+    @SerializedName("transactionDate", alternate = ["transaction_date", "createdAt", "created_at", "tanggal"])
+    val transactionDate: String = "",
+    val items: List<TransactionItemDto> = emptyList()
+)
+
+data class CancelReasonRequest(
+    @SerializedName("alasan_batal", alternate = ["reason", "alasan"])
+    val reason: String
+)
+
+// ==========================================
+// EXPENSE CATEGORIES & EXPENSES
+// ==========================================
+
+data class ExpenseCategoryDto(
+    val id: Long = 0L,
+    @SerializedName("nama_kategori", alternate = ["name", "nama"])
+    val name: String = "",
+    @SerializedName("deskripsi", alternate = ["description", "keterangan"])
+    val description: String? = null,
+    @SerializedName("aktif", alternate = ["isActive", "is_active"])
+    val isActive: Boolean = true
+)
+
+)
