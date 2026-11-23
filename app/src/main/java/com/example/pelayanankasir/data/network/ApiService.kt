@@ -99,3 +99,38 @@ interface ApiService {
         @Query("search") search: String? = null,
         @Query("status") status: String? = null
     ): Response<ApiResponse<List<MenuDto>>>
+
+    @GET("menus/{id}")
+    suspend fun getMenuById(
+        @Path("id") id: Long
+    ): Response<ApiResponse<MenuDto>>
+
+    @POST("menus")
+    suspend fun createMenu(
+        @Body request: CreateMenuRequest
+    ): Response<ApiResponse<MenuDto>>
+
+    @PUT("menus/{id}")
+    suspend fun updateMenu(
+        @Path("id") id: Long,
+        @Body request: UpdateMenuRequest
+    ): Response<ApiResponse<MenuDto>>
+
+    @DELETE("menus/{id}")
+    suspend fun deleteMenu(
+        @Path("id") id: Long
+    ): Response<ApiResponse<Any>>
+
+    // ==========================================
+    // SALES TRANSACTIONS
+    // ==========================================
+
+    @GET("transactions")
+    suspend fun getTransactions(
+        @Query("tanggal") date: String? = null,
+        @Query("status") status: String? = null,
+        @Query("search") search: String? = null,
+        @Query("metode_pembayaran") paymentMethod: String? = null
+    ): Response<ApiResponse<List<SalesTransactionDto>>>
+
+   
