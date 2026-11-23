@@ -133,4 +133,46 @@ interface ApiService {
         @Query("metode_pembayaran") paymentMethod: String? = null
     ): Response<ApiResponse<List<SalesTransactionDto>>>
 
-   
+    @GET("transactions/{id}")
+    suspend fun getTransactionById(
+        @Path("id") id: Long
+    ): Response<ApiResponse<SalesTransactionDto>>
+
+    @POST("transactions")
+    suspend fun createTransaction(
+        @Body request: CreateTransactionRequest
+    ): Response<ApiResponse<SalesTransactionDto>>
+
+    @PUT("transactions/{id}")
+    suspend fun updateTransaction(
+        @Path("id") id: Long,
+        @Body request: UpdateTransactionRequest
+    ): Response<ApiResponse<SalesTransactionDto>>
+
+    @HTTP(method = "DELETE", path = "transactions/{id}", hasBody = true)
+    suspend fun cancelTransaction(
+        @Path("id") id: Long,
+        @Body request: CancelReasonRequest
+    ): Response<ApiResponse<Any>>
+
+    // ==========================================
+    // EXPENSE CATEGORIES
+    // ==========================================
+
+    @GET("expense-categories")
+    suspend fun getExpenseCategories(
+        @Query("status") status: String? = null
+    ): Response<ApiResponse<List<ExpenseCategoryDto>>>
+
+    @POST("expense-categories")
+    suspend fun createExpenseCategory(
+        @Body request: ExpenseCategoryRequest
+    ): Response<ApiResponse<ExpenseCategoryDto>>
+
+    @PUT("expense-categories/{id}")
+    suspend fun updateExpenseCategory(
+        @Path("id") id: Long,
+        @Body request: ExpenseCategoryRequest
+    ): Response<ApiResponse<ExpenseCategoryDto>>
+
+  }
