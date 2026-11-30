@@ -25,3 +25,19 @@ class AuthRepository(
                 user = result.data.user
             )
         }
+        return result
+    }
+
+    suspend fun register(name: String, username: String, password: String): NetworkResult<AuthData> {
+        val result = safeApiCall {
+            apiService.register(
+                RegisterRequest(
+                    name = name.trim(),
+                    username = username.trim(),
+                    password = password
+                )
+            )
+        }
+        if (result is NetworkResult.Success) {
+            tokenManager.saveSession(
+                accessToken = result.data.accessToken,
