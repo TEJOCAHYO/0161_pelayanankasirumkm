@@ -11,3 +11,22 @@ object AppViewModelProvider {
         initializer {
             AuthViewModel(kasirApplication().authRepository)
         }
+        initializer {
+            BerandaViewModel(
+                authRepository = kasirApplication().authRepository,
+                tutupKasRepository = kasirApplication().tutupKasRepository,
+                laporanRepository = kasirApplication().laporanRepository
+            )
+        }
+        initializer {
+            MenuViewModel(
+                menuRepository = kasirApplication().menuRepository,
+                kategoriMenuRepository = kasirApplication().kategoriMenuRepository
+            )
+        }
+        initializer {
+            TransaksiViewModel(
+                transaksiRepository = kasirApplication().transaksiRepository,
+                menuRepository = kasirApplication().menuRepository
+            )
+        }
