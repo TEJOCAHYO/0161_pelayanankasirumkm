@@ -46,4 +46,27 @@ class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
-    
+    fun login(username: String, password: String) {
+        if (username.isBlank() || password.isBlank()) {
+            _uiState.update { it.copy(errorMessage = "Username dan password wajib diisi.") }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null, isAuthSuccess = false) }
+            when (val res = authRepository.login(username, password)) {
+                is NetworkResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isAuthSuccess = true,
+                            successMessage = "Login berhasil"
+                        )
+                    }
+                }
+                is NetworkResult.Error -> {
+                    _uiState.update { it.copy(isLoading = false, errorMessage = res.message) }
+                }
+            }
+        }
+    }
+
