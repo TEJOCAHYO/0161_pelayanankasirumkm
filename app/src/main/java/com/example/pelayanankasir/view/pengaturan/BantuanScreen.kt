@@ -44,4 +44,22 @@ fun BantuanScreen(onBack: () -> Unit) {
                 body = "Kasir dapat mencatat penjualan, pengeluaran, dan tutup kas. Pemilik memiliki akses tambahan untuk mengelola menu, akun kasir, membatalkan nota, membuka kembali kas, melihat laporan laba bersih, serta ekspor PDF/CSV."
             )
         }
-  
+    }
+}
+
+@Composable
+private fun GuideCard(title: String, body: String) {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = SeaCardBg)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(title, fontWeight = FontWeight.Bold, color = MarineTeal)
+            Text(body, style = MaterialTheme.typography.bodySmall, color = SeaTextDark.copy(alpha = 0.72f))
+        }
+    }
+}
+
