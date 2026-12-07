@@ -18,3 +18,30 @@ fun BantuanScreen(onBack: () -> Unit) {
             KasirTopBar(title = "Bantuan & Panduan", onBack = onBack)
         },
         containerColor = SeafoamLight
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            GuideCard(
+                title = "1. Mencatat Transaksi Kasir",
+                body = "Buka menu 'Buka Kasir', pilih makanan/minuman yang dipesan pelanggan, tekan tombol 'Bayar', pilih metode pembayaran (Tunai/QRIS/Transfer), lalu simpan untuk melihat struk."
+            )
+            GuideCard(
+                title = "2. Mencatat Pengeluaran & Bukti Nota",
+                body = "Masuk ke menu 'Pengeluaran', tekan '+ Catat Keluar', pilih sumber dana (Kas Laci atau Non-Kas), lalu lampirkan foto struk belanja bila tersedia."
+            )
+            GuideCard(
+                title = "3. Tutup Kas Harian",
+                body = "Di akhir jam operasional, buka 'Tutup Kas', masukkan modal awal serta uang fisik aktual di laci kasir. Sistem otomatis menghitung selisih kas."
+            )
+            GuideCard(
+                title = "4. Hak Akses Pemilik vs Kasir",
+                body = "Kasir dapat mencatat penjualan, pengeluaran, dan tutup kas. Pemilik memiliki akses tambahan untuk mengelola menu, akun kasir, membatalkan nota, membuka kembali kas, melihat laporan laba bersih, serta ekspor PDF/CSV."
+            )
+        }
+  
