@@ -50,3 +50,86 @@ fun BerandaScreen(
     ) { padding ->
         Column(
             modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(headerGradientBrush())
+                    .padding(horizontal = 20.dp, vertical = 24.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text(
+                                text = "Selamat Datang,",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = SeaTintSoft
+                            )
+                            Text(
+                                text = uiState.name.ifBlank { "Kasir Warung" },
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+                        RoleBadge(role = uiState.role)
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Card(
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = SeaCardBg),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Omset Penjualan Hari Ini",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = SeaTextDark.copy(alpha = 0.72f)
+                                )
+                                StatusChipBadge(
+                                    text = if (uiState.isDitutup) "Kas Ditutup" else "Kas Terbuka",
+                                    isPositive = !uiState.isDitutup
+                                )
+                            }
+                            Text(
+                                text = CurrencyFormatter.formatRupiah(uiState.totalSales),
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = OceanBlueDark
+                            )
+                            HorizontalDivider(color = SeaTintSoft)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "${uiState.transactionCount} Transaksi Selesai",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = SeaTextDark.copy(alpha = 0.72f)
+                                )
+                                if (uiState.isPemilik) {
+                                    Text(
+                                        text = "Pengeluaran: ${CurrencyFormatter.formatRupiah(uiState.totalExpenses)}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = CoralRed
+                                    )
+                                }
+                            }
+      
