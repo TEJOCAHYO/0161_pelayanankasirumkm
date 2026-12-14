@@ -77,4 +77,20 @@ class BerandaViewModel(
             }
 
             when (val reportRes = laporanRepository.getFinancialReport(today, today)) {
-             
+                is NetworkResult.Success -> {
+                    val report = reportRes.data
+                    _uiState.update {
+                        it.copy(
+                            totalSales = report.totalSales,
+                            transactionCount = report.transactionCount,
+                            totalExpenses = report.totalExpenses
+                        )
+                    }
+                }
+                is NetworkResult.Error -> Unit
+            }
+
+            _uiState.update { it.copy(isLoading = false) }
+        }
+    }
+}
