@@ -224,5 +224,7 @@ private fun MenuCardItem(
                     }
                 }
             }
-
+        }
+    }
+}
 
