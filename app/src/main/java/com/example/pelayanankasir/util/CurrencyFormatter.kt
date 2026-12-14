@@ -9,3 +9,7 @@ object CurrencyFormatter {
         minimumFractionDigits = 0
     }
 
+    fun formatRupiah(amount: Double): String {
+        return rupiahFormat.format(amount).replace("Rp", "Rp ")
+    }
+}
