@@ -241,4 +241,32 @@ fun BerandaScreen(
                             icon = Icons.AutoMirrored.Filled.MenuBook,
                             title = "Daftar Menu",
                             subtitle = "Cek Ketersediaan",
-                           
+                            bgColor = WarningBg,
+                            iconTint = WarningOrange,
+                            modifier = Modifier.weight(1f),
+                            onClick = onNavigateMenu
+                        )
+                        BerandaMenuItem(
+                            icon = Icons.Default.Settings,
+                            title = "Pengaturan",
+                            subtitle = "Akun & Bantuan",
+                            bgColor = SeafoamLight,
+                            iconTint = SeaTextDark.copy(alpha = 0.72f),
+                            modifier = Modifier.weight(1f),
+                            onClick = onNavigatePengaturan
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BerandaMenuItem(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    bgColor: Color,
+    iconTint: Color,
+ 
