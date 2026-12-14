@@ -29,3 +29,12 @@ data class BerandaUiState(
 }
 
 class BerandaViewModel(
+    private val authRepository: AuthRepository,
+    private val tutupKasRepository: TutupKasRepository,
+    private val laporanRepository: LaporanRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(BerandaUiState())
+    val uiState: StateFlow<BerandaUiState> = _uiState.asStateFlow()
+
+  }
