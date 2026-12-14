@@ -37,4 +37,21 @@ class BerandaViewModel(
     private val _uiState = MutableStateFlow(BerandaUiState())
     val uiState: StateFlow<BerandaUiState> = _uiState.asStateFlow()
 
-  }
+    init {
+        viewModelScope.launch {
+            authRepository.currentUserFlow.collect { user ->
+                if (user != null) {
+                    _uiState.update {
+                        it.copy(
+                            name = user.name,
+                            username = user.username,
+                            role = user.role
+                        )
+                    }
+                }
+            }
+        }
+        loadSummary()
+    }
+
+   
