@@ -174,4 +174,71 @@ fun BerandaScreen(
                     )
                 }
 
-    
+                if (uiState.isPemilik) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        BerandaMenuItem(
+                            icon = Icons.AutoMirrored.Filled.MenuBook,
+                            title = "Kelola Menu",
+                            subtitle = "Daftar & Kategori",
+                            bgColor = WarningBg,
+                            iconTint = WarningOrange,
+                            modifier = Modifier.weight(1f),
+                            onClick = onNavigateMenu
+                        )
+                        BerandaMenuItem(
+                            icon = Icons.Default.MoneyOff,
+                            title = "Pengeluaran",
+                            subtitle = "Belanja & Biaya",
+                            bgColor = CoralRed.copy(alpha = 0.12f),
+                            iconTint = CoralRed,
+                            modifier = Modifier.weight(1f),
+                            onClick = onNavigatePengeluaran
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        BerandaMenuItem(
+                            icon = Icons.Default.LockClock,
+                            title = "Tutup Kas",
+                            subtitle = "Rekap Harian",
+                            bgColor = SeaTintSoft,
+                            iconTint = OceanBlueDark,
+                            modifier = Modifier.weight(1f),
+                            onClick = onNavigateTutupKas
+                        )
+                        BerandaMenuItem(
+                            icon = Icons.Default.Assessment,
+                            title = "Laporan Labarugi",
+                            subtitle = "Grafik & Ekspor",
+                            bgColor = InfoBg,
+                            iconTint = MarineTeal,
+                            modifier = Modifier.weight(1f),
+                            onClick = onNavigateLaporan
+                        )
+                    }
+
+                    BerandaMenuItem(
+                        icon = Icons.Default.Settings,
+                        title = "Pengaturan Aplikasi & Staf",
+                        subtitle = "Kelola akun kasir, log aktivitas, dan bantuan",
+                        bgColor = SeafoamLight,
+                        iconTint = SeaTextDark.copy(alpha = 0.72f),
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = onNavigatePengaturan
+                    )
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        BerandaMenuItem(
+                            icon = Icons.AutoMirrored.Filled.MenuBook,
+                            title = "Daftar Menu",
+                            subtitle = "Cek Ketersediaan",
+                           
