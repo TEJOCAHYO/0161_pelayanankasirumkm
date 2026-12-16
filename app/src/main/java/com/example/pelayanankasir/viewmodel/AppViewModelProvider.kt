@@ -30,3 +30,25 @@ object AppViewModelProvider {
                 menuRepository = kasirApplication().menuRepository
             )
         }
+        initializer {
+            PengeluaranViewModel(
+                pengeluaranRepository = kasirApplication().pengeluaranRepository,
+                kategoriPengeluaranRepository = kasirApplication().kategoriPengeluaranRepository
+            )
+        }
+        initializer {
+            TutupKasViewModel(kasirApplication().tutupKasRepository)
+        }
+        initializer {
+            LaporanViewModel(kasirApplication().laporanRepository)
+        }
+        initializer {
+            PengaturanViewModel(
+                authRepository = kasirApplication().authRepository,
+                userRepository = kasirApplication().userRepository,
+                laporanRepository = kasirApplication().laporanRepository
+            )
+        }
+    }
+}
+
