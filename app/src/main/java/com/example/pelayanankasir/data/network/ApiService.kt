@@ -236,3 +236,16 @@ interface ApiService {
     // REPORTS & ACTIVITY LOGS
     // ==========================================
 
+    @GET("reports/summary")
+    suspend fun getFinancialReport(
+        @Query("from") startDate: String? = null,
+        @Query("to") endDate: String? = null
+    ): Response<ApiResponse<FinancialReportDto>>
+
+    @GET("activity-logs")
+    suspend fun getActivityLogs(
+        @Query("start_date") startDate: String? = null,
+        @Query("end_date") endDate: String? = null,
+        @Query("user_id") userId: Long? = null
+    ): Response<ApiResponse<List<ActivityLogDto>>>
+}
