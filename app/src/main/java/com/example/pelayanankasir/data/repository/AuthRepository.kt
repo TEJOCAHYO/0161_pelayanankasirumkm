@@ -12,3 +12,16 @@ class AuthRepository(
     private val apiService: ApiService,
     private val tokenManager: TokenManager
 ) {
+    val currentUserFlow: Flow<UserDto?> = tokenManager.currentUserFlow
+
+    suspend fun login(username: String, password: String): NetworkResult<AuthData> {
+        val result = safeApiCall {
+            apiService.login(LoginRequest(username = username.trim(), password = password))
+        }
+        if (result is NetworkResult.Success) {
+            tokenManager.saveSession(
+                accessToken = result.data.accessToken,
+                refreshToken = result.data.refreshToken,
+                user = result.data.user
+            )
+        }
