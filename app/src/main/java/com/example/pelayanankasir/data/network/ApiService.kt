@@ -73,3 +73,29 @@ interface ApiService {
         @Query("status") status: String? = null
     ): Response<ApiResponse<List<MenuCategoryDto>>>
 
+    @POST("menu-categories")
+    suspend fun createMenuCategory(
+        @Body request: MenuCategoryRequest
+    ): Response<ApiResponse<MenuCategoryDto>>
+
+    @PUT("menu-categories/{id}")
+    suspend fun updateMenuCategory(
+        @Path("id") id: Long,
+        @Body request: MenuCategoryRequest
+    ): Response<ApiResponse<MenuCategoryDto>>
+
+    @DELETE("menu-categories/{id}")
+    suspend fun deleteMenuCategory(
+        @Path("id") id: Long
+    ): Response<ApiResponse<Any>>
+
+    // ==========================================
+    // MENUS
+    // ==========================================
+
+    @GET("menus")
+    suspend fun getMenus(
+        @Query("kategori_id") categoryId: Long? = null,
+        @Query("search") search: String? = null,
+        @Query("status") status: String? = null
+    ): Response<ApiResponse<List<MenuDto>>>
