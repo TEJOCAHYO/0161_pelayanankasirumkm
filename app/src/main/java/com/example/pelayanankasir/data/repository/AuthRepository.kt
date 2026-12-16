@@ -41,3 +41,14 @@ class AuthRepository(
         if (result is NetworkResult.Success) {
             tokenManager.saveSession(
                 accessToken = result.data.accessToken,
+                refreshToken = result.data.refreshToken,
+                user = result.data.user
+            )
+        }
+        return result
+    }
+
+    suspend fun logout() {
+        tokenManager.markLoggedOutKeepToken()
+    }
+}
