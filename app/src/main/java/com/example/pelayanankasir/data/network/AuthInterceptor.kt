@@ -14,4 +14,24 @@ class AuthInterceptor(
         val originalRequest = chain.request()
         val path = originalRequest.url.encodedPath
 
-      
+        val isPublicEndpoint =
+            path.endsWith("/api/auth/login") ||
+                    path.endsWith("/api/auth/register") ||
+                    path.endsWith("/api/auth/refresh")
+
+        val requestBuilder = originalRequest.newBuilder()
+            .header("Accept", "application/json")
+
+        if (!isPublicEndpoint) {
+            val token = runBlocking {
+                tokenManager.getAccessToken()
+            }
+
+            if (!token.isNullOrBlank()) {
+                requestBuilder.header(
+                    "Authorization",
+                    "Bearer $token"
+                )
+            }
+        }
+
