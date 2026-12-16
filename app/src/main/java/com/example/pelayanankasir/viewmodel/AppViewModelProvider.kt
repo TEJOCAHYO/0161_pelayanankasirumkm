@@ -52,3 +52,5 @@ object AppViewModelProvider {
     }
 }
 
+fun CreationExtras.kasirApplication(): KasirApplication =
+    (this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as KasirApplication)
