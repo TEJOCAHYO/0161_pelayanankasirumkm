@@ -41,4 +41,35 @@ interface ApiService {
         @Body request: RefreshTokenRequest
     ): Response<ApiResponse<Any>>
 
-   }
+    // ==========================================
+    // USERS
+    // ==========================================
+
+    @GET("users")
+    suspend fun getUsers(): Response<ApiResponse<List<UserDto>>>
+
+    @GET("users/{id}")
+    suspend fun getUserById(
+        @Path("id") id: Long
+    ): Response<ApiResponse<UserDto>>
+
+    @POST("users")
+    suspend fun createUser(
+        @Body request: CreateUserRequest
+    ): Response<ApiResponse<UserDto>>
+
+    @PATCH("users/{id}/status")
+    suspend fun updateUserStatus(
+        @Path("id") id: Long,
+        @Body request: UpdateUserStatusRequest
+    ): Response<ApiResponse<UserDto>>
+
+    // ==========================================
+    // MENU CATEGORIES
+    // ==========================================
+
+    @GET("menu-categories")
+    suspend fun getMenuCategories(
+        @Query("status") status: String? = null
+    ): Response<ApiResponse<List<MenuCategoryDto>>>
+
