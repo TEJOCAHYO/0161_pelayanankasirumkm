@@ -26,3 +26,24 @@ data class AuthUiState(
     val successMessage: String? = null,
     val isAuthSuccess: Boolean = false
 )
+
+class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
+
+    val sessionState: StateFlow<UserSessionState> = authRepository.currentUserFlow
+        .map { user ->
+            UserSessionState(
+                user = user,
+                isLoggedIn = user != null,
+                isPemilik = user?.isPemilik ?: false
+            )
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = UserSessionState()
+        )
+
+    private val _uiState = MutableStateFlow(AuthUiState())
+    val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
+
+    
