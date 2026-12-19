@@ -102,3 +102,7 @@ class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
         }
     }
 
+    fun clearStatus() {
+        _uiState.update { it.copy(errorMessage = null, successMessage = null, isAuthSuccess = false) }
+    }
+}
