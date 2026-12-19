@@ -70,3 +70,35 @@ class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
         }
     }
 
+    fun registerPemilik(name: String, username: String, password: String, confirmPassword: String) {
+        if (name.isBlank() || username.isBlank() || password.isBlank()) {
+            _uiState.update { it.copy(errorMessage = "Semua kolom wajib diisi.") }
+            return
+        }
+        if (password.length < 6) {
+            _uiState.update { it.copy(errorMessage = "Password minimal 6 karakter.") }
+            return
+        }
+        if (password != confirmPassword) {
+            _uiState.update { it.copy(errorMessage = "Konfirmasi password tidak cocok.") }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null, isAuthSuccess = false) }
+            when (val res = authRepository.register(name, username, password)) {
+                is NetworkResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isAuthSuccess = true,
+                            successMessage = "Akun Pemilik berhasil dibuat"
+                        )
+                    }
+                }
+                is NetworkResult.Error -> {
+                    _uiState.update { it.copy(isLoading = false, errorMessage = res.message) }
+                }
+            }
+        }
+    }
+
