@@ -11,3 +11,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.pelayanankasir.ui.theme.*
 
+@Composable
+fun BantuanScreen(onBack: () -> Unit) {
+    Scaffold(
+        topBar = {
+            KasirTopBar(title = "Bantuan & Panduan", onBack = onBack)
+        },
+        containerColor = SeafoamLight
