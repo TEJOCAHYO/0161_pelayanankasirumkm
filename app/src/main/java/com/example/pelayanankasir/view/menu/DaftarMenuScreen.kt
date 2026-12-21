@@ -73,4 +73,65 @@ fun DaftarMenuScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             StatusBanner(
-               
+                errorMessage = uiState.errorMessage,
+                successMessage = uiState.actionMessage
+            )
+
+            OutlinedTextField(
+                value = uiState.searchQuery,
+                onValueChange = { viewModel.onSearchChange(it) },
+                placeholder = { Text("Cari nama makanan atau minuman...") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                singleLine = true,
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            // Chip Filter Kategori
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    FilterChip(
+                        selected = uiState.selectedCategoryId == null,
+                        onClick = { viewModel.onFilterCategory(null) },
+                        label = { Text("Semua") }
+                    )
+                }
+                items(uiState.categories) { cat ->
+                    FilterChip(
+                        selected = uiState.selectedCategoryId == cat.id,
+                        onClick = { viewModel.onFilterCategory(cat.id) },
+                        label = { Text(cat.name) }
+                    )
+                }
+            }
+
+            if (uiState.isLoading) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = MarineTeal)
+                }
+            } else if (uiState.menus.isEmpty()) {
+                EmptyDataView(
+                    title = "Belum Ada Menu",
+                    subtitle = "Tambahkan kategori dan menu warung agar kasir dapat mencatat penjualan."
+                )
+            } else {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(bottom = 84.dp)
+                ) {
+                    items(uiState.menus, key = { it.id }) { menu ->
+                        MenuCardItem(
+                            menu = menu,
+                            isPemilik = isPemilik,
+                            onEdit = { onNavigateEditMenu(menu) },
+                            onDelete = { menuToDelete = menu }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (menuToDelete != null) {
+        AlertDialog(
+            
