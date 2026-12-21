@@ -9,3 +9,10 @@ object FormatTanggal {
     private val indoFormatter: DateTimeFormatter =
         DateTimeFormatter.ofPattern("dd MMM yyyy", Locale("id", "ID"))
 
+    fun todayIso(): String = LocalDate.now().format(isoFormatter)
+
+    fun daysAgoIso(days: Long): String = LocalDate.now().minusDays(days).format(isoFormatter)
+
+    fun firstDayOfMonthIso(): String = LocalDate.now().withDayOfMonth(1).format(isoFormatter)
+
+  
