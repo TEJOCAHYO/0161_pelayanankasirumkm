@@ -210,4 +210,57 @@ fun FormPengeluaranScreen(
                     if (localReceiptPath == null) "Lampirkan Foto Nota (Opsional)"
                     else "Ganti Foto Nota Terlampir"
                 )
-            
+            }
+
+            if (localReceiptPath != null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    FotoMenuThumbnail(
+                        imagePath = localReceiptPath,
+                        contentDescription = "Pratinjau Nota",
+                        size = 72.dp
+                    )
+                    Text(
+                        text = "Foto nota berhasil disimpan ke penyimpanan lokal aplikasi.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SuccessGreen
+                    )
+                }
+            }
+
+            Button(
+                onClick = {
+                    viewModel.saveExpense(
+                        id = null,
+                        categoryId = selectedCategoryId,
+                        expenseDate = expenseDate,
+                        amountText = amount,
+                        fundingSource = fundingSource,
+                        description = description,
+                        supplier = supplier,
+                        receiptFilePath = localReceiptPath
+                    )
+                },
+                enabled = !uiState.isLoading,
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MarineTeal),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+            ) {
+                Text("Simpan Pengeluaran", fontWeight = FontWeight.Bold, color = Color.White)
+            }
+        }
+    }
+
+    if (showCategorySheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showCategorySheet = false },
+            containerColor = SeaCardBg
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                
