@@ -54,4 +54,27 @@ class BerandaViewModel(
         loadSummary()
     }
 
-   
+    fun loadSummary() {
+        val today = FormatTanggal.todayIso()
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+
+            when (val recapRes = tutupKasRepository.getCashRecap(today)) {
+                is NetworkResult.Success -> {
+                    val data = recapRes.data
+                    _uiState.update {
+                        it.copy(
+                            totalSales = data.totalSales,
+                            transactionCount = data.transactionCount,
+                            totalExpenses = data.cashExpenses,
+                            isDitutup = data.isDitutup
+                        )
+                    }
+                }
+                is NetworkResult.Error -> {
+                    _uiState.update { it.copy(errorMessage = recapRes.message) }
+                }
+            }
+
+            when (val reportRes = laporanRepository.getFinancialReport(today, today)) {
+             
