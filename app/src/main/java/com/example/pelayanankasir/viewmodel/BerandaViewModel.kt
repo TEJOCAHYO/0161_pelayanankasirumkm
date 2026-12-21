@@ -1,0 +1,31 @@
+package com.example.pelayanankasir.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.pelayanankasir.data.repository.AuthRepository
+import com.example.pelayanankasir.data.repository.LaporanRepository
+import com.example.pelayanankasir.data.repository.NetworkResult
+import com.example.pelayanankasir.data.repository.TutupKasRepository
+import com.example.pelayanankasir.util.FormatTanggal
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class BerandaUiState(
+    val isLoading: Boolean = false,
+    val name: String = "",
+    val username: String = "",
+    val role: String = "Kasir",
+    val totalSales: Double = 0.0,
+    val transactionCount: Int = 0,
+    val totalExpenses: Double = 0.0,
+    val isDitutup: Boolean = false,
+    val errorMessage: String? = null
+) {
+    val isPemilik: Boolean
+        get() = role.equals("Pemilik", ignoreCase = true)
+}
+
+class BerandaViewModel(
