@@ -104,4 +104,110 @@ fun FormPengeluaranScreen(
         fromDb + extraPresets
     }
 
-  
+    Scaffold(
+        topBar = {
+            KasirTopBar(
+                title = "Catat Pengeluaran",
+                subtitle = "Input belanja operasional & bukti nota",
+                onBack = onBack
+            )
+        },
+        containerColor = SeafoamLight
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            StatusBanner(errorMessage = uiState.errorMessage, successMessage = uiState.actionMessage)
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { showCategorySheet = true }
+            ) {
+                OutlinedTextField(
+                    value = categoryLabel,
+                    onValueChange = {},
+                    readOnly = true,
+                    enabled = false,
+                    label = { Text("Kategori Pengeluaran *") },
+                    leadingIcon = {
+                        Icon(Icons.Default.Category, contentDescription = null, tint = MarineTeal)
+                    },
+                    trailingIcon = {
+                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, tint = SeaTextDark.copy(alpha = 0.72f))
+                    },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        disabledTextColor = SeaTextDark,
+                        disabledBorderColor = SeaTintSoft,
+                        disabledLabelColor = SeaTextDark.copy(alpha = 0.72f),
+                        disabledContainerColor = SeaCardBg
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            OutlinedTextField(
+                value = expenseDate,
+                onValueChange = { expenseDate = it },
+                label = { Text("Tanggal Pengeluaran (YYYY-MM-DD) *") },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
+                value = amount,
+                onValueChange = { amount = it.filter { c -> c.isDigit() } },
+                label = { Text("Nominal Pengeluaran (Rp) *") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Text("Sumber Dana", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                listOf("KAS_TUNAI" to "Kas Tunai", "NON_KAS" to "Non-Kas").forEach { (value, label) ->
+                    FilterChip(
+                        selected = fundingSource == value,
+                        onClick = { fundingSource = value },
+                        label = { Text(label) }
+                    )
+                }
+            }
+
+            OutlinedTextField(
+                value = description,
+                onValueChange = { description = it },
+                label = { Text("Keterangan / Nama Barang Belanja *") },
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
+                value = supplier,
+                onValueChange = { supplier = it },
+                label = { Text("Nama Pemasok / Toko (Opsional)") },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedButton(
+                onClick = { imagePicker.launch("image/*") },
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Default.AttachFile, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    if (localReceiptPath == null) "Lampirkan Foto Nota (Opsional)"
+                    else "Ganti Foto Nota Terlampir"
+                )
+            
