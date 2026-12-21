@@ -269,3 +269,67 @@ fun FormMenuScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            Text("Status Ketersediaan", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FilterChip(
+                    selected = availability == "tersedia",
+                    onClick = { availability = "tersedia" },
+                    label = { Text("Tersedia") }
+                )
+                FilterChip(
+                    selected = availability == "habis",
+                    onClick = { availability = "habis" },
+                    label = { Text("Habis") }
+                )
+            }
+
+            Button(
+                onClick = {
+                    isSavingMenu = true
+                    viewModel.saveMenu(
+                        id = existingMenu?.id,
+                        categoryId = selectedCategoryId,
+                        name = name,
+                        description = description,
+                        sellingPriceText = sellingPrice,
+                        costPriceText = costPrice,
+                        availability = availability,
+                        imagePath = localImagePath
+                    )
+                },
+                enabled = !uiState.isLoading,
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MarineTeal),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+            ) {
+                Text("Simpan Menu", fontWeight = FontWeight.Bold, color = Color.White)
+            }
+        }
+    }
+
+    if (showCategorySheet) {
+        ModalBottomSheet(
+            onDismissRequest = {
+                pendingCategoryName = null
+                showCategorySheet = false
+            },
+            containerColor = SeaCardBg
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Pilih Kategori Menu",
+                        style = MaterialTheme.typography.titleLarge,
+                     
