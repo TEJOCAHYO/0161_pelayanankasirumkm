@@ -53,3 +53,45 @@ object ExportHelper {
     }
 
     fun exportLaporanPdf(context: Context, report: FinancialReportDto): Result<File> {
+        return try {
+            val dir = context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS) ?: context.filesDir
+            if (!dir.exists()) dir.mkdirs()
+
+            val fileName = "Laporan_Keuangan_${report.from}_sd_${report.to}.pdf"
+            val file = File(dir, fileName)
+
+            val pdfDocument = PdfDocument()
+            val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create() // Ukuran A4
+            val page = pdfDocument.startPage(pageInfo)
+            val canvas: Canvas = page.canvas
+
+            val titlePaint = Paint().apply {
+                color = Color.parseColor("#0B6E4F")
+                textSize = 18f
+                isFakeBoldText = true
+            }
+            val headerPaint = Paint().apply {
+                color = Color.BLACK
+                textSize = 13f
+                isFakeBoldText = true
+            }
+            val bodyPaint = Paint().apply {
+                color = Color.DKGRAY
+                textSize = 11f
+            }
+            val linePaint = Paint().apply {
+                color = Color.LTGRAY
+                strokeWidth = 1f
+            }
+
+            var y = 48f
+            canvas.drawText("LAPORAN KEUANGAN WARUNG MAKAN", 40f, y, titlePaint)
+            y += 22f
+            canvas.drawText("Periode: ${FormatTanggal.formatIndo(report.from)} s/d ${FormatTanggal.formatIndo(report.to)}", 40f, y, bodyPaint)
+            y += 14f
+            canvas.drawLine(40f, y, 555f, y, linePaint)
+            y += 24f
+
+            canvas.drawText("1. Ringkasan Keuangan", 40f, y, headerPaint)
+            y += 20f
+            }
