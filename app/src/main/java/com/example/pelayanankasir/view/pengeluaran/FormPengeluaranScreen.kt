@@ -263,4 +263,64 @@ fun FormPengeluaranScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Pilih Kategori Pengeluaran",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = SeaTextDark
+                    )
+                    TextButton(onClick = { showAddCategoryInput = !showAddCategoryInput }) {
+                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Tambah Baru", fontWeight = FontWeight.Bold)
+                    }
+                }
+
+                if (uiState.isLoading) {
+                    LinearProgressIndicator(
+                        color = MarineTeal,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                if (showAddCategoryInput) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedTextField(
+                            value = newCategoryName,
+                            onValueChange = { newCategoryName = it },
+                            placeholder = { Text("Nama kategori kustom...") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.weight(1f)
+                        )
+                        Button(
+                            onClick = {
+                                val trimmed = newCategoryName.trim()
+                                if (trimmed.isNotEmpty()) {
+                                    pendingCategoryName = trimmed
+                                    viewModel.saveCategory(null, trimmed, null)
+                                    newCategoryName = ""
+                                    showAddCategoryInput = false
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = MarineTeal),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.height(52.dp)
+                        ) {
+                            Text("Simpan", color = Color.White, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
