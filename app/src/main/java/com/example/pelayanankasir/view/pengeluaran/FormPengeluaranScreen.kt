@@ -324,3 +324,57 @@ fun FormPengeluaranScreen(
                         }
                     }
                 }
+
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.heightIn(max = 340.dp)
+                ) {
+                    items(combinedCategories) { (catName, catId) ->
+                        val isSelected = catId != null && catId == selectedCategoryId
+                        Card(
+                            onClick = {
+                                if (catId != null) {
+                                    selectedCategoryId = catId
+                                    showCategorySheet = false
+                                } else {
+                                    pendingCategoryName = catName
+                                    viewModel.saveCategory(null, catName, null)
+                                }
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (isSelected) SeaTintSoft else SeafoamLight
+                            ),
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = if (isSelected) MarineTeal else SeaTintSoft
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = catName,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isSelected) OceanBlueDark else SeaTextDark
+                                )
+                                if (isSelected) {
+                                    Icon(
+                                        imageVector = Icons.Default.CheckCircle,
+                                        contentDescription = null,
+                                        tint = MarineTeal
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
