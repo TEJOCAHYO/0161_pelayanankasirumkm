@@ -155,3 +155,74 @@ fun DaftarMenuScreen(
 }
 
 @Composable
+private fun MenuCardItem(
+    menu: MenuDto,
+    isPemilik: Boolean,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = SeaCardBg),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            FotoMenuThumbnail(
+                imagePath = menu.imagePath,
+                contentDescription = menu.name,
+                size = 60.dp
+            )
+
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = menu.name,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = SeaTextDark
+                    )
+                }
+                Text(
+                    text = menu.categoryName.ifBlank { "Kategori Umum" },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = SeaTextDark.copy(alpha = 0.72f)
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = CurrencyFormatter.formatRupiah(menu.sellingPrice),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MarineTeal
+                    )
+                    StatusChipBadge(
+                        text = if (menu.isTersedia) "Tersedia" else "Habis",
+                        isPositive = menu.isTersedia
+                    )
+                }
+            }
+
+            if (isPemilik) {
+                Column {
+                    IconButton(onClick = onEdit, modifier = Modifier.size(34.dp)) {
+                        Icon(Icons.Default.Edit, contentDescription = "Ubah", tint = InfoBlue)
+                    }
+                    IconButton(onClick = onDelete, modifier = Modifier.size(34.dp)) {
+                        Icon(Icons.Default.DeleteOutline, contentDescription = "Hapus", tint = CoralRed)
+                    }
+                }
+            }
+
+
