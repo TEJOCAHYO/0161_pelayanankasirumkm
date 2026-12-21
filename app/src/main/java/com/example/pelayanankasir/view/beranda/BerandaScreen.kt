@@ -132,4 +132,46 @@ fun BerandaScreen(
                                     )
                                 }
                             }
-      
+                        }
+                    }
+                }
+            }
+
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                StatusBanner(errorMessage = uiState.errorMessage)
+
+                Text(
+                    text = "Menu Utama",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = SeaTextDark
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    BerandaMenuItem(
+                        icon = Icons.Default.PointOfSale,
+                        title = "Buka Kasir",
+                        subtitle = "Catat Transaksi",
+                        bgColor = SeaTintSoft,
+                        iconTint = MarineTeal,
+                        modifier = Modifier.weight(1f),
+                        onClick = onNavigateKasir
+                    )
+                    BerandaMenuItem(
+                        icon = Icons.AutoMirrored.Filled.ReceiptLong,
+                        title = "Riwayat Nota",
+                        subtitle = "Daftar Transaksi",
+                        bgColor = InfoBg,
+                        iconTint = InfoBlue,
+                        modifier = Modifier.weight(1f),
+                        onClick = onNavigateRiwayat
+                    )
+                }
+
+    
