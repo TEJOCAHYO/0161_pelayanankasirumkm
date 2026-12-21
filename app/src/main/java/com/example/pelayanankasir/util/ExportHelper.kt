@@ -94,4 +94,57 @@ object ExportHelper {
 
             canvas.drawText("1. Ringkasan Keuangan", 40f, y, headerPaint)
             y += 20f
+            val summaryRows = listOf(
+                "Total Penjualan" to CurrencyFormatter.formatRupiah(report.totalSales),
+                "Penjualan Tunai" to CurrencyFormatter.formatRupiah(report.cashSales),
+                "Penjualan Non-Tunai" to CurrencyFormatter.formatRupiah(report.nonCashSales),
+                "Total Pengeluaran" to CurrencyFormatter.formatRupiah(report.totalExpenses),
+                "Laba Bersih" to CurrencyFormatter.formatRupiah(report.netProfit),
+                "Jumlah Transaksi" to "${report.transactionCount} Transaksi"
+            )
+            summaryRows.forEach { (label, value) ->
+                canvas.drawText(label, 48f, y, bodyPaint)
+                canvas.drawText(value, 320f, y, headerPaint)
+                y += 18f
             }
+
+            y += 16f
+            canvas.drawLine(40f, y, 555f, y, linePaint)
+            y += 24f
+
+            canvas.drawText("2. Menu Terlaris", 40f, y, headerPaint)
+            y += 20f
+            if (report.topMenus.isEmpty()) {
+                canvas.drawText("- Tidak ada data penjualan menu pada periode ini -", 48f, y, bodyPaint)
+                y += 18f
+            } else {
+                report.topMenus.take(10).forEachIndexed { idx, menu ->
+                    canvas.drawText("${idx + 1}. ${menu.menuName} (${menu.totalQty} porsi)", 48f, y, bodyPaint)
+                    canvas.drawText(CurrencyFormatter.formatRupiah(menu.totalRevenue), 360f, y, bodyPaint)
+                    y += 18f
+                }
+            }
+
+            y += 16f
+            canvas.drawLine(40f, y, 555f, y, linePaint)
+            y += 24f
+
+            canvas.drawText("3. Rincian Harian", 40f, y, headerPaint)
+            y += 20f
+            report.dailyBreakdown.take(14).forEach { day ->
+                val line = "${FormatTanggal.formatIndo(day.date)} | Masuk: ${CurrencyFormatter.formatRupiah(day.totalSales)} | Keluar: ${CurrencyFormatter.formatRupiah(day.totalExpenses)} | Bersih: ${CurrencyFormatter.formatRupiah(day.netProfit)}"
+                canvas.drawText(line, 48f, y, bodyPaint)
+                y += 16f
+            }
+
+            pdfDocument.finishPage(page)
+            FileOutputStream(file).use { out ->
+                pdfDocument.writeTo(out)
+            }
+            pdfDocument.close()
+            Result.success(file)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
