@@ -113,4 +113,74 @@ fun FormMenuScreen(
     val selectedCategoryName = uiState.categories.find { it.id == selectedCategoryId }?.name
         ?: "Pilih Kategori"
 
-    
+    val combinedCategories = remember(uiState.categories) {
+        val fromDb = uiState.categories.map { it.name to it.id }
+        val extraPresets = presetCategories
+            .filter { preset -> uiState.categories.none { it.name.equals(preset, ignoreCase = true) } }
+            .map { it to null }
+        fromDb + extraPresets
+    }
+
+    Scaffold(
+        topBar = {
+            KasirTopBar(
+                title = if (existingMenu == null) "Tambah Menu Baru" else "Ubah Data Menu",
+                onBack = onBack
+            )
+        },
+        containerColor = SeafoamLight
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            StatusBanner(errorMessage = uiState.errorMessage, successMessage = uiState.actionMessage)
+
+            Card(
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = SeaCardBg),
+                border = BorderStroke(1.dp, SeaTintSoft)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    FotoMenuThumbnail(
+                        imagePath = localImagePath,
+                        contentDescription = "Foto Menu",
+                        size = 76.dp
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = "Foto Makanan / Minuman",
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = SeaTextDark
+                        )
+                        Text(
+                            text = if (localImagePath.isNullOrBlank())
+                                "Tambahkan foto agar menu mudah dikenali kasir."
+                            else
+                                "Foto menu siap ditampilkan di kasir.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = SeaTextDark.copy(alpha = 0.72f)
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilledTonalButton(
+                                onClick = { imagePicker.launch("image/*") },
+                                shape = RoundedCornerShape(10.dp),
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = SeaTintSoft,
+                                    contentColor = MarineTeal
+                                )
+                           
