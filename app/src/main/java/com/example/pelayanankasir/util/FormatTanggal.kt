@@ -15,4 +15,13 @@ object FormatTanggal {
 
     fun firstDayOfMonthIso(): String = LocalDate.now().withDayOfMonth(1).format(isoFormatter)
 
-  
+    fun formatIndo(isoDate: String?): String {
+        if (isoDate.isNullOrBlank()) return "-"
+        return try {
+            val clean = isoDate.take(10)
+            LocalDate.parse(clean, isoFormatter).format(indoFormatter)
+        } catch (_: Exception) {
+            isoDate
+        }
+    }
+}
