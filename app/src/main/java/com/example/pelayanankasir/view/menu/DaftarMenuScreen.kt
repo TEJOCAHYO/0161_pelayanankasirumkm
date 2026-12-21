@@ -134,4 +134,24 @@ fun DaftarMenuScreen(
 
     if (menuToDelete != null) {
         AlertDialog(
-            
+            onDismissRequest = { menuToDelete = null },
+            title = { Text("Nonaktifkan Menu?") },
+            text = { Text("Menu '${menuToDelete?.name}' akan dinonaktifkan dari daftar kasir.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        menuToDelete?.let { viewModel.deleteMenu(it.id) }
+                        menuToDelete = null
+                    }
+                ) {
+                    Text("Ya, Nonaktifkan", color = CoralRed, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { menuToDelete = null }) { Text("Batal") }
+            }
+        )
+    }
+}
+
+@Composable
