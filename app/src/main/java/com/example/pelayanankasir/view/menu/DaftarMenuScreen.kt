@@ -37,3 +37,40 @@ fun DaftarMenuScreen(
         viewModel.refreshAll()
     }
 
+    Scaffold(
+        topBar = {
+            KasirTopBar(
+                title = "Daftar Menu Warung",
+                subtitle = "${uiState.menus.size} menu terdaftar",
+                onBack = onBack,
+                actions = {
+                    if (isPemilik) {
+                        IconButton(onClick = onNavigateKategoriMenu) {
+                            Icon(Icons.Default.Category, contentDescription = "Kategori Menu")
+                        }
+                    }
+                }
+            )
+        },
+        floatingActionButton = {
+            if (isPemilik) {
+                ExtendedFloatingActionButton(
+                    onClick = onNavigateTambahMenu,
+                    containerColor = MarineTeal,
+                    contentColor = Color.White,
+                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                    text = { Text("Menu Baru", fontWeight = FontWeight.Bold) }
+                )
+            }
+        },
+        containerColor = SeafoamLight
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            StatusBanner(
+               
