@@ -183,4 +183,89 @@ fun FormMenuScreen(
                                     containerColor = SeaTintSoft,
                                     contentColor = MarineTeal
                                 )
-                           
+                            ) {
+                                Icon(Icons.Default.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    text = if (localImagePath.isNullOrBlank()) "Pilih Foto" else "Ganti Foto",
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            if (!localImagePath.isNullOrBlank()) {
+                                IconButton(onClick = { localImagePath = null }) {
+                                    Icon(Icons.Default.DeleteOutline, contentDescription = "Hapus Foto", tint = CoralRed)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        viewModel.clearMessage()
+                        showCategorySheet = true
+                    }
+            ) {
+                OutlinedTextField(
+                    value = selectedCategoryName,
+                    onValueChange = {},
+                    readOnly = true,
+                    enabled = false,
+                    label = { Text("Kategori Menu *") },
+                    leadingIcon = {
+                        Icon(Icons.Default.Category, contentDescription = null, tint = MarineTeal)
+                    },
+                    trailingIcon = {
+                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, tint = SeaTextDark.copy(alpha = 0.72f))
+                    },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        disabledTextColor = SeaTextDark,
+                        disabledBorderColor = SeaTintSoft,
+                        disabledLabelColor = SeaTextDark.copy(alpha = 0.72f),
+                        disabledContainerColor = SeaCardBg
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text("Nama Makanan / Minuman *") },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
+                value = sellingPrice,
+                onValueChange = { sellingPrice = it.filter { c -> c.isDigit() } },
+                label = { Text("Harga Jual (Rp) *") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
+                value = costPrice,
+                onValueChange = { costPrice = it.filter { c -> c.isDigit() } },
+                label = { Text("Harga Modal (Opsional)") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
+                value = description,
+                onValueChange = { description = it },
+                label = { Text("Deskripsi Singkat (Opsional)") },
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+
