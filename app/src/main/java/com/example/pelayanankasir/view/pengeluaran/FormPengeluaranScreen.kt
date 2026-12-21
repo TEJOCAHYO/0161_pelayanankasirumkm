@@ -64,4 +64,44 @@ fun FormPengeluaranScreen(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         if (uri != null) {
+            localReceiptPath = FotoMenuHelper.simpanGambarKeLokal(context, uri, "nota_keluar")
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.loadCategories()
+    }
+
+    LaunchedEffect(uiState.categories) {
+        val pending = pendingCategoryName
+        if (pending != null) {
+            val matched = uiState.categories.find { it.name.equals(pending, ignoreCase = true) }
+            if (matched != null) {
+                selectedCategoryId = matched.id
+                pendingCategoryName = null
+                showCategorySheet = false
+            }
+        } else if (selectedCategoryId == 0L && uiState.categories.isNotEmpty()) {
+            selectedCategoryId = uiState.categories.first().id
+        }
+    }
+
+    LaunchedEffect(uiState.isSaveSuccess) {
+        if (uiState.isSaveSuccess) {
+            viewModel.clearMessage()
+            onBack()
+        }
+    }
+
+    val categoryLabel = uiState.categories.find { it.id == selectedCategoryId }?.name
+        ?: "Pilih Kategori"
+
+    val combinedCategories = remember(uiState.categories) {
+        val fromDb = uiState.categories.map { it.name to it.id }
+        val extraPresets = presetCategories
+            .filter { preset -> uiState.categories.none { it.name.equals(preset, ignoreCase = true) } }
+            .map { it to null }
+        fromDb + extraPresets
+    }
+
   
