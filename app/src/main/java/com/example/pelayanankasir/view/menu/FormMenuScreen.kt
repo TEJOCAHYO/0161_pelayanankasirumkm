@@ -66,4 +66,51 @@ fun FormMenuScreen(
     var pendingCategoryName by remember { mutableStateOf<String?>(null) }
     var isSavingMenu by remember { mutableStateOf(false) }
 
-  
+    val imagePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            localImagePath = FotoMenuHelper.simpanGambarKeLokal(context, uri, "menu")
+        }
+    }
+
+    val presetCategories = remember {
+        listOf("Makanan", "Minuman", "Snack", "Gorengan", "Lauk Pauk", "Lainnya")
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.clearMessage()
+        viewModel.loadCategories()
+    }
+
+    LaunchedEffect(uiState.categories) {
+        val pending = pendingCategoryName
+        if (pending != null) {
+            val matched = uiState.categories.find { it.name.equals(pending, ignoreCase = true) }
+            if (matched != null) {
+                selectedCategoryId = matched.id
+                pendingCategoryName = null
+                showCategorySheet = false
+                viewModel.clearMessage()
+            }
+        } else if (selectedCategoryId == 0L && uiState.categories.isNotEmpty()) {
+            selectedCategoryId = uiState.categories.first().id
+        }
+    }
+
+    LaunchedEffect(uiState.isSaveSuccess) {
+        if (uiState.isSaveSuccess) {
+            if (isSavingMenu) {
+                isSavingMenu = false
+                viewModel.clearMessage()
+                onBack()
+            } else {
+                viewModel.clearMessage()
+            }
+        }
+    }
+
+    val selectedCategoryName = uiState.categories.find { it.id == selectedCategoryId }?.name
+        ?: "Pilih Kategori"
+
+    
