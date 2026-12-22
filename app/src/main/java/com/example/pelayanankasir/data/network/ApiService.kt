@@ -58,6 +58,12 @@ interface ApiService {
         @Body request: CreateUserRequest
     ): Response<ApiResponse<UserDto>>
 
+    @PUT("users/{id}")
+    suspend fun updateUser(
+        @Path("id") id: Long,
+        @Body request: UpdateUserRequest
+    ): Response<ApiResponse<UserDto>>
+
     @PATCH("users/{id}/status")
     suspend fun updateUserStatus(
         @Path("id") id: Long,
