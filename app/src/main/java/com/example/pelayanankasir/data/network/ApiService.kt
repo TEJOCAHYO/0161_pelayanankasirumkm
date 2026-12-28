@@ -232,6 +232,7 @@ interface ApiService {
         @Body request: CloseCashRequest
     ): Response<ApiResponse<DailyCashClosingDto>>
 
+
     @POST("cash-closings/{id}/reopen")
     suspend fun reopenCash(
         @Path("id") id: Long,
