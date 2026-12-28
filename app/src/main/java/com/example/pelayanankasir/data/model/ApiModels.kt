@@ -455,3 +455,4 @@ data class ActivityLogDto(
     @SerializedName("createdAt", alternate = ["created_at", "tanggal"])
     val createdAt: String = ""
 )
+data class UpdateUserRequest(val nama: String, val password: String? = null)
