@@ -1,0 +1,104 @@
+<resources>
+    <string name="app_name">pelayanankasir</string>
+        <string name="nav_home">Beranda</string>
+        <string name="nav_transaction">Transaksi</string>
+        <string name="nav_expense">Pengeluaran</string>
+        <string name="nav_report">Laporan</string>
+        <string name="nav_settings">Pengaturan</string>
+
+        <!-- Autentikasi, PIN & Biometrik -->
+        <string name="auth_setup_title">Pengaturan Awal Warung</string>
+        <string name="auth_setup_subtitle">Lengkapi profil warung, PIN keamanan, dan kode pemulihan</string>
+        <string name="auth_login_pin_title">Masukkan PIN Keamanan</string>
+        <string name="auth_login_pin_subtitle">Gunakan PIN untuk mengakses aplikasi kasir</string>
+        <string name="auth_pin_label">PIN (4–6 Digit)</string>
+        <string name="auth_pin_confirm_label">Konfirmasi PIN</string>
+        <string name="auth_biometric_button">Masuk dengan Sidik Jari</string>
+        <string name="auth_biometric_title">Autentikasi Biometrik</string>
+        <string name="auth_biometric_subtitle">Verifikasi sidik jari untuk membuka aplikasi</string>
+        <string name="auth_recovery_code_title">Kode Pemulihan</string>
+        <string name="auth_forgot_pin">Lupa PIN?</string>
+        <string name="auth_pin_mismatch">Konfirmasi PIN tidak cocok</string>
+        <string name="auth_pin_invalid">PIN salah, silakan coba lagi</string>
+
+        <!-- Profil Warung & Pengguna (RBAC) -->
+        <string name="store_name_label">Nama Warung</string>
+        <string name="store_address_label">Alamat Warung</string>
+        <string name="store_phone_label">No. Telepon / WhatsApp</string>
+        <string name="user_name_label">Nama Pengguna</string>
+        <string name="user_role_owner">Pemilik</string>
+        <string name="user_role_cashier">Kasir</string>
+        <string name="access_denied_title">Akses Dibatasi</string>
+        <string name="access_denied_message">Fitur ini hanya dapat diakses oleh Pemilik warung</string>
+
+        <!-- Menu & Kategori -->
+        <string name="menu_title">Daftar Menu</string>
+        <string name="menu_add">Tambah Menu</string>
+        <string name="menu_edit">Edit Menu</string>
+        <string name="menu_category_title">Kategori Menu</string>
+        <string name="menu_category_add">Tambah Kategori</string>
+        <string name="menu_name_label">Nama Menu</string>
+        <string name="menu_price_label">Harga Jual (Rp)</string>
+        <string name="menu_cost_label">Harga Modal / HPP (Rp)</string>
+        <string name="menu_stock_label">Stok Tersedia</string>
+        <string name="menu_available">Tersedia</string>
+        <string name="menu_unavailable">Habis</string>
+
+        <!-- Transaksi Penjualan -->
+        <string name="tx_title">Catat Transaksi</string>
+        <string name="tx_cart_empty">Belum ada item dipilih</string>
+        <string name="tx_subtotal">Subtotal</string>
+        <string name="tx_discount">Diskon (Rp)</string>
+        <string name="tx_total">Total Bayar</string>
+        <string name="tx_paid_amount">Uang Diterima</string>
+        <string name="tx_change">Kembalian</string>
+        <string name="tx_payment_cash">Tunai</string>
+        <string name="tx_payment_qris">QRIS</string>
+        <string name="tx_payment_transfer">Transfer</string>
+        <string name="tx_save_button">Simpan Transaksi</string>
+        <string name="tx_saved_success">Transaksi berhasil disimpan</string>
+        <string name="tx_note_label">Catatan Pesanan (Opsional)</string>
+
+        <!-- Pengeluaran Operasional -->
+        <string name="expense_title">Pengeluaran Warung</string>
+        <string name="expense_add">Catat Pengeluaran</string>
+        <string name="expense_category_title">Kategori Pengeluaran</string>
+        <string name="expense_amount_label">Nominal Pengeluaran (Rp)</string>
+        <string name="expense_note_label">Keterangan Pengeluaran</string>
+        <string name="expense_saved_success">Pengeluaran berhasil dicatat</string>
+
+        <!-- Tutup Kas Harian -->
+        <string name="closing_title">Tutup Kas Harian</string>
+        <string name="closing_opening_cash">Modal Awal Kas</string>
+        <string name="closing_cash_sales">Penjualan Tunai</string>
+        <string name="closing_non_cash_sales">Penjualan Non-Tunai (QRIS/Transfer)</string>
+        <string name="closing_cash_expenses">Pengeluaran Tunai</string>
+        <string name="closing_expected_cash">Saldo Kas Sistem</string>
+        <string name="closing_actual_cash">Uang Fisik Terhitung</string>
+        <string name="closing_variance">Selisih Kas</string>
+        <string name="closing_submit_button">Konfirmasi Tutup Kas</string>
+        <string name="closing_success">Tutup kas harian berhasil disimpan</string>
+
+        <!-- Laporan & Ekspor -->
+        <string name="report_title">Laporan Keuangan</string>
+        <string name="report_gross_sales">Omzet Kotor</string>
+        <string name="report_net_sales">Penjualan Bersih</string>
+        <string name="report_total_expense">Total Pengeluaran</string>
+        <string name="report_net_profit">Estimasi Laba Bersih</string>
+        <string name="report_export_pdf">Ekspor PDF</string>
+        <string name="report_export_csv">Ekspor CSV</string>
+        <string name="report_share">Bagikan Laporan</string>
+
+        <!-- Notifikasi, Pencadangan & Aksi Umum -->
+        <string name="notif_closing_title">Pengingat Tutup Kas</string>
+        <string name="notif_closing_body">Jangan lupa rekap dan tutup kas warung hari ini</string>
+        <string name="notif_backup_title">Cadangan Data Lokal</string>
+        <string name="notif_backup_body">Lakukan pencadangan data secara berkala agar tetap aman</string>
+        <string name="action_save">Simpan</string>
+        <string name="action_cancel">Batal</string>
+        <string name="action_delete">Hapus</string>
+        <string name="action_edit">Ubah</string>
+        <string name="action_confirm">Konfirmasi</string>
+        <string name="error_required_field">Wajib diisi</string>
+        <string name="error_invalid_number">Masukkan angka yang valid</string>
+</resources>

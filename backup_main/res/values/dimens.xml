@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Spasi & Padding Layar -->
+    <dimen name="spacing_xxs">4dp</dimen>
+    <dimen name="spacing_xs">8dp</dimen>
+    <dimen name="spacing_sm">12dp</dimen>
+    <dimen name="spacing_md">16dp</dimen>
+    <dimen name="spacing_lg">24dp</dimen>
+    <dimen name="spacing_xl">32dp</dimen>
+
+    <!-- Radius Sudut Komponen -->
+    <dimen name="corner_radius_sm">8dp</dimen>
+    <dimen name="corner_radius_md">12dp</dimen>
+    <dimen name="corner_radius_lg">16dp</dimen>
+    <dimen name="corner_radius_pill">50dp</dimen>
+
+    <!-- Elevasi & Garis Batas -->
+    <dimen name="elevation_none">0dp</dimen>
+    <dimen name="elevation_card">2dp</dimen>
+    <dimen name="elevation_modal">6dp</dimen>
+    <dimen name="border_width_thin">1dp</dimen>
+
+    <!-- Ukuran Komponen & Touch Target -->
+    <dimen name="min_touch_target">48dp</dimen>
+    <dimen name="button_height">52dp</dimen>
+    <dimen name="pin_box_size">48dp</dimen>
+    <dimen name="icon_size_sm">18dp</dimen>
+    <dimen name="icon_size_md">24dp</dimen>
+    <dimen name="icon_size_lg">32dp</dimen>
+    <dimen name="card_min_height">88dp</dimen>
+    <dimen name="bottom_bar_height">72dp</dimen>
+
+    <!-- Ukuran Tipografi Tambahan -->
+    <dimen name="text_size_amount_lg">24sp</dimen>
+    <dimen name="text_size_amount_md">18sp</dimen>
+    <dimen name="text_size_badge">11sp</dimen>
+</resources>
