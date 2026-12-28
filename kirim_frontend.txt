@@ -1,0 +1,1523 @@
+﻿===== KategoriMenuRepository.kt =====
+package com.example.pelayanankasir.data.repository
+
+import com.example.pelayanankasir.data.model.MenuCategoryDto
+import com.example.pelayanankasir.data.model.MenuCategoryRequest
+import com.example.pelayanankasir.data.network.ApiService
+
+class KategoriMenuRepository(private val apiService: ApiService) {
+
+    suspend fun getAll(search: String? = null): NetworkResult<List<MenuCategoryDto>> {
+        val result = safeApiCall { apiService.getMenuCategories() }
+        val keyword = search?.trim()
+        return if (result is NetworkResult.Success && !keyword.isNullOrEmpty()) {
+            NetworkResult.Success(
+                result.data.filter { it.name.contains(keyword, ignoreCase = true) }
+            )
+        } else {
+            result
+        }
+    }
+
+    suspend fun create(name: String, description: String? = null): NetworkResult<MenuCategoryDto> =
+        safeApiCall { apiService.createMenuCategory(MenuCategoryRequest(name = name, description = description)) }
+
+    suspend fun update(id: Long, name: String, description: String? = null): NetworkResult<MenuCategoryDto> =
+        safeApiCall { apiService.updateMenuCategory(id, MenuCategoryRequest(name = name, description = description)) }
+
+    suspend fun delete(id: Long): NetworkResult<Any> =
+        safeApiCall { apiService.deleteMenuCategory(id) }
+}
+===== MenuRepository.kt =====
+package com.example.pelayanankasir.data.repository
+
+import com.example.pelayanankasir.data.model.CreateMenuRequest
+import com.example.pelayanankasir.data.model.MenuCategoryDto
+import com.example.pelayanankasir.data.model.MenuDto
+import com.example.pelayanankasir.data.model.UpdateMenuRequest
+import com.example.pelayanankasir.data.network.ApiService
+
+class MenuRepository(private val apiService: ApiService) {
+
+    suspend fun getMenuCategories(): NetworkResult<List<MenuCategoryDto>> {
+        return safeApiCall { apiService.getMenuCategories() }
+    }
+
+    suspend fun getMenus(
+        search: String? = null,
+        categoryId: Long? = null,
+        status: String? = null
+    ): NetworkResult<List<MenuDto>> {
+        return safeApiCall {
+            apiService.getMenus(
+                search = search?.takeIf { it.isNotBlank() },
+                categoryId = categoryId,
+                status = status?.takeIf { it.isNotBlank() }
+            )
+        }
+    }
+
+    suspend fun createMenu(
+        categoryId: Long,
+        name: String,
+        sellingPrice: Double,
+        costPrice: Double? = null,
+        status: String = "Tersedia",
+        description: String? = null,
+        imagePath: String? = null
+    ): NetworkResult<MenuDto> {
+        val isTersedia = !status.equals("Habis", ignoreCase = true)
+        return safeApiCall {
+            apiService.createMenu(
+                CreateMenuRequest(
+                    categoryId = categoryId,
+                    name = name.trim(),
+                    sellingPrice = sellingPrice,
+                    costPrice = costPrice,
+                    status = if (isTersedia) "Tersedia" else "Habis",
+                    tersedia = isTersedia,
+                    description = description?.trim(),
+                    imagePath = imagePath
+                )
+            )
+        }
+    }
+
+    suspend fun updateMenu(
+        id: Long,
+        categoryId: Long,
+        name: String,
+        sellingPrice: Double,
+        costPrice: Double? = null,
+        status: String = "Tersedia",
+        description: String? = null,
+        imagePath: String? = null
+    ): NetworkResult<MenuDto> {
+        val isTersedia = !status.equals("Habis", ignoreCase = true)
+        return safeApiCall {
+            apiService.updateMenu(
+                id = id,
+                request = UpdateMenuRequest(
+                    categoryId = categoryId,
+                    name = name.trim(),
+                    sellingPrice = sellingPrice,
+                    costPrice = costPrice,
+                    status = if (isTersedia) "Tersedia" else "Habis",
+                    tersedia = isTersedia,
+                    description = description?.trim(),
+                    imagePath = imagePath
+                )
+            )
+        }
+    }
+
+    suspend fun deleteMenu(id: Long): NetworkResult<String> {
+        return safeUnitApiCall { apiService.deleteMenu(id) }
+    }
+}
+===== UserRepository.kt =====
+package com.example.pelayanankasir.data.repository
+
+import com.example.pelayanankasir.data.model.CreateUserRequest
+import com.example.pelayanankasir.data.model.UpdateUserStatusRequest
+import com.example.pelayanankasir.data.model.UserDto
+import com.example.pelayanankasir.data.network.ApiService
+
+class UserRepository(private val apiService: ApiService) {
+
+    suspend fun getUsers(): NetworkResult<List<UserDto>> {
+        return safeApiCall { apiService.getUsers() }
+    }
+
+    suspend fun createKasir(
+        name: String,
+        username: String,
+        password: String
+    ): NetworkResult<UserDto> {
+        return safeApiCall {
+            apiService.createUser(
+                CreateUserRequest(
+                    nama = name.trim(),
+                    username = username.trim(),
+                    password = password,
+                    peran = "KASIR"
+                )
+            )
+        }
+    }
+
+    suspend fun updateUserStatus(id: Long, isActive: Boolean): NetworkResult<UserDto> {
+        return safeApiCall {
+            apiService.updateUserStatus(
+                id = id,
+                request = UpdateUserStatusRequest(isActive = isActive)
+            )
+        }
+    }
+}
+===== DaftarMenuScreen.kt =====
+package com.example.pelayanankasir.view.menu
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.pelayanankasir.data.model.MenuDto
+import com.example.pelayanankasir.ui.theme.*
+import com.example.pelayanankasir.util.CurrencyFormatter
+import com.example.pelayanankasir.viewmodel.AppViewModelProvider
+import com.example.pelayanankasir.viewmodel.MenuViewModel
+
+@Composable
+fun DaftarMenuScreen(
+    isPemilik: Boolean,
+    onBack: () -> Unit,
+    onNavigateTambahMenu: () -> Unit,
+    onNavigateEditMenu: (MenuDto) -> Unit,
+    onNavigateKategoriMenu: () -> Unit,
+    viewModel: MenuViewModel = viewModel(factory = AppViewModelProvider.Factory)
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    var menuToDelete by remember { mutableStateOf<MenuDto?>(null) }
+
+    LaunchedEffect(Unit) {
+        viewModel.refreshAll()
+    }
+
+    Scaffold(
+        topBar = {
+            KasirTopBar(
+                title = "Daftar Menu Warung",
+                subtitle = "${uiState.menus.size} menu terdaftar",
+                onBack = onBack,
+                actions = {
+                    if (isPemilik) {
+                        IconButton(onClick = onNavigateKategoriMenu) {
+                            Icon(Icons.Default.Category, contentDescription = "Kategori Menu")
+                        }
+                    }
+                }
+            )
+        },
+        floatingActionButton = {
+            if (isPemilik) {
+                ExtendedFloatingActionButton(
+                    onClick = onNavigateTambahMenu,
+                    containerColor = MarineTeal,
+                    contentColor = Color.White,
+                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                    text = { Text("Menu Baru", fontWeight = FontWeight.Bold) }
+                )
+            }
+        },
+        containerColor = SeafoamLight
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            StatusBanner(
+                errorMessage = uiState.errorMessage,
+                successMessage = uiState.actionMessage
+            )
+
+            OutlinedTextField(
+                value = uiState.searchQuery,
+                onValueChange = { viewModel.onSearchChange(it) },
+                placeholder = { Text("Cari nama makanan atau minuman...") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                singleLine = true,
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            // Chip Filter Kategori
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    FilterChip(
+                        selected = uiState.selectedCategoryId == null,
+                        onClick = { viewModel.onFilterCategory(null) },
+                        label = { Text("Semua") }
+                    )
+                }
+                items(uiState.categories) { cat ->
+                    FilterChip(
+                        selected = uiState.selectedCategoryId == cat.id,
+                        onClick = { viewModel.onFilterCategory(cat.id) },
+                        label = { Text(cat.name) }
+                    )
+                }
+            }
+
+            if (uiState.isLoading) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = MarineTeal)
+                }
+            } else if (uiState.menus.isEmpty()) {
+                EmptyDataView(
+                    title = "Belum Ada Menu",
+                    subtitle = "Tambahkan kategori dan menu warung agar kasir dapat mencatat penjualan."
+                )
+            } else {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(bottom = 84.dp)
+                ) {
+                    items(uiState.menus, key = { it.id }) { menu ->
+                        MenuCardItem(
+                            menu = menu,
+                            isPemilik = isPemilik,
+                            onEdit = { onNavigateEditMenu(menu) },
+                            onDelete = { menuToDelete = menu }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (menuToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { menuToDelete = null },
+            title = { Text("Nonaktifkan Menu?") },
+            text = { Text("Menu '${menuToDelete?.name}' akan dinonaktifkan dari daftar kasir.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        menuToDelete?.let { viewModel.deleteMenu(it.id) }
+                        menuToDelete = null
+                    }
+                ) {
+                    Text("Ya, Nonaktifkan", color = CoralRed, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { menuToDelete = null }) { Text("Batal") }
+            }
+        )
+    }
+}
+
+@Composable
+private fun MenuCardItem(
+    menu: MenuDto,
+    isPemilik: Boolean,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = SeaCardBg),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            FotoMenuThumbnail(
+                imagePath = menu.imagePath,
+                contentDescription = menu.name,
+                size = 60.dp
+            )
+
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = menu.name,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = SeaTextDark
+                    )
+                }
+                Text(
+                    text = menu.categoryName.ifBlank { "Kategori Umum" },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = SeaTextDark.copy(alpha = 0.72f)
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = CurrencyFormatter.formatRupiah(menu.sellingPrice),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MarineTeal
+                    )
+                    StatusChipBadge(
+                        text = if (menu.isTersedia) "Tersedia" else "Habis",
+                        isPositive = menu.isTersedia
+                    )
+                }
+            }
+
+            if (isPemilik) {
+                Column {
+                    IconButton(onClick = onEdit, modifier = Modifier.size(34.dp)) {
+                        Icon(Icons.Default.Edit, contentDescription = "Ubah", tint = InfoBlue)
+                    }
+                    IconButton(onClick = onDelete, modifier = Modifier.size(34.dp)) {
+                        Icon(Icons.Default.DeleteOutline, contentDescription = "Hapus", tint = CoralRed)
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+===== FormMenuScreen.kt =====
+package com.example.pelayanankasir.view.menu
+
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.pelayanankasir.data.model.MenuDto
+import com.example.pelayanankasir.ui.theme.*
+import com.example.pelayanankasir.util.FotoMenuHelper
+import com.example.pelayanankasir.viewmodel.AppViewModelProvider
+import com.example.pelayanankasir.viewmodel.MenuViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FormMenuScreen(
+    existingMenu: MenuDto? = null,
+    onBack: () -> Unit,
+    viewModel: MenuViewModel = viewModel(factory = AppViewModelProvider.Factory)
+) {
+    val context = LocalContext.current
+    val uiState by viewModel.uiState.collectAsState()
+    var name by remember { mutableStateOf(existingMenu?.name ?: "") }
+    var description by remember { mutableStateOf(existingMenu?.description ?: "") }
+    var sellingPrice by remember {
+        mutableStateOf(existingMenu?.sellingPrice?.toLong()?.toString() ?: "")
+    }
+    var costPrice by remember {
+        mutableStateOf(existingMenu?.costPrice?.toLong()?.toString() ?: "")
+    }
+    var selectedCategoryId by remember { mutableLongStateOf(existingMenu?.categoryId ?: 0L) }
+    var availability by remember {
+        mutableStateOf(
+            if (existingMenu != null && !existingMenu.isTersedia) "habis" else "tersedia"
+        )
+    }
+    var localImagePath by remember { mutableStateOf(existingMenu?.imagePath) }
+
+    var showCategorySheet by remember { mutableStateOf(false) }
+    var newCategoryName by remember { mutableStateOf("") }
+    var showAddCategoryInput by remember { mutableStateOf(false) }
+    var pendingCategoryName by remember { mutableStateOf<String?>(null) }
+    var isSavingMenu by remember { mutableStateOf(false) }
+
+    val imagePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            localImagePath = FotoMenuHelper.simpanGambarKeLokal(context, uri, "menu")
+        }
+    }
+
+    val presetCategories = remember {
+        listOf("Makanan", "Minuman", "Snack", "Gorengan", "Lauk Pauk", "Lainnya")
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.clearMessage()
+        viewModel.loadCategories()
+    }
+
+    LaunchedEffect(uiState.categories) {
+        val pending = pendingCategoryName
+        if (pending != null) {
+            val matched = uiState.categories.find { it.name.equals(pending, ignoreCase = true) }
+            if (matched != null) {
+                selectedCategoryId = matched.id
+                pendingCategoryName = null
+                showCategorySheet = false
+                viewModel.clearMessage()
+            }
+        } else if (selectedCategoryId == 0L && uiState.categories.isNotEmpty()) {
+            selectedCategoryId = uiState.categories.first().id
+        }
+    }
+
+    LaunchedEffect(uiState.isSaveSuccess) {
+        if (uiState.isSaveSuccess) {
+            if (isSavingMenu) {
+                isSavingMenu = false
+                viewModel.clearMessage()
+                onBack()
+            } else {
+                viewModel.clearMessage()
+            }
+        }
+    }
+
+    val selectedCategoryName = uiState.categories.find { it.id == selectedCategoryId }?.name
+        ?: "Pilih Kategori"
+
+    val combinedCategories = remember(uiState.categories) {
+        val fromDb = uiState.categories.map { it.name to it.id }
+        val extraPresets = presetCategories
+            .filter { preset -> uiState.categories.none { it.name.equals(preset, ignoreCase = true) } }
+            .map { it to null }
+        fromDb + extraPresets
+    }
+
+    Scaffold(
+        topBar = {
+            KasirTopBar(
+                title = if (existingMenu == null) "Tambah Menu Baru" else "Ubah Data Menu",
+                onBack = onBack
+            )
+        },
+        containerColor = SeafoamLight
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            StatusBanner(errorMessage = uiState.errorMessage, successMessage = uiState.actionMessage)
+
+            Card(
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = SeaCardBg),
+                border = BorderStroke(1.dp, SeaTintSoft)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    FotoMenuThumbnail(
+                        imagePath = localImagePath,
+                        contentDescription = "Foto Menu",
+                        size = 76.dp
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = "Foto Makanan / Minuman",
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = SeaTextDark
+                        )
+                        Text(
+                            text = if (localImagePath.isNullOrBlank())
+                                "Tambahkan foto agar menu mudah dikenali kasir."
+                            else
+                                "Foto menu siap ditampilkan di kasir.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = SeaTextDark.copy(alpha = 0.72f)
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilledTonalButton(
+                                onClick = { imagePicker.launch("image/*") },
+                                shape = RoundedCornerShape(10.dp),
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = SeaTintSoft,
+                                    contentColor = MarineTeal
+                                )
+                            ) {
+                                Icon(Icons.Default.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    text = if (localImagePath.isNullOrBlank()) "Pilih Foto" else "Ganti Foto",
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            if (!localImagePath.isNullOrBlank()) {
+                                IconButton(onClick = { localImagePath = null }) {
+                                    Icon(Icons.Default.DeleteOutline, contentDescription = "Hapus Foto", tint = CoralRed)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        viewModel.clearMessage()
+                        showCategorySheet = true
+                    }
+            ) {
+                OutlinedTextField(
+                    value = selectedCategoryName,
+                    onValueChange = {},
+                    readOnly = true,
+                    enabled = false,
+                    label = { Text("Kategori Menu *") },
+                    leadingIcon = {
+                        Icon(Icons.Default.Category, contentDescription = null, tint = MarineTeal)
+                    },
+                    trailingIcon = {
+                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, tint = SeaTextDark.copy(alpha = 0.72f))
+                    },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        disabledTextColor = SeaTextDark,
+                        disabledBorderColor = SeaTintSoft,
+                        disabledLabelColor = SeaTextDark.copy(alpha = 0.72f),
+                        disabledContainerColor = SeaCardBg
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text("Nama Makanan / Minuman *") },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
+                value = sellingPrice,
+                onValueChange = { sellingPrice = it.filter { c -> c.isDigit() } },
+                label = { Text("Harga Jual (Rp) *") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
+                value = costPrice,
+                onValueChange = { costPrice = it.filter { c -> c.isDigit() } },
+                label = { Text("Harga Modal (Opsional)") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
+                value = description,
+                onValueChange = { description = it },
+                label = { Text("Deskripsi Singkat (Opsional)") },
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Text("Status Ketersediaan", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FilterChip(
+                    selected = availability == "tersedia",
+                    onClick = { availability = "tersedia" },
+                    label = { Text("Tersedia") }
+                )
+                FilterChip(
+                    selected = availability == "habis",
+                    onClick = { availability = "habis" },
+                    label = { Text("Habis") }
+                )
+            }
+
+            Button(
+                onClick = {
+                    isSavingMenu = true
+                    viewModel.saveMenu(
+                        id = existingMenu?.id,
+                        categoryId = selectedCategoryId,
+                        name = name,
+                        description = description,
+                        sellingPriceText = sellingPrice,
+                        costPriceText = costPrice,
+                        availability = availability,
+                        imagePath = localImagePath
+                    )
+                },
+                enabled = !uiState.isLoading,
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MarineTeal),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+            ) {
+                Text("Simpan Menu", fontWeight = FontWeight.Bold, color = Color.White)
+            }
+        }
+    }
+
+    if (showCategorySheet) {
+        ModalBottomSheet(
+            onDismissRequest = {
+                pendingCategoryName = null
+                showCategorySheet = false
+            },
+            containerColor = SeaCardBg
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Pilih Kategori Menu",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = SeaTextDark
+                    )
+                    TextButton(onClick = { showAddCategoryInput = !showAddCategoryInput }) {
+                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Tambah Baru", fontWeight = FontWeight.Bold)
+                    }
+                }
+
+                StatusBanner(errorMessage = uiState.errorMessage, successMessage = null)
+
+                if (uiState.isLoading) {
+                    LinearProgressIndicator(
+                        color = MarineTeal,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                if (showAddCategoryInput) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedTextField(
+                            value = newCategoryName,
+                            onValueChange = { newCategoryName = it },
+                            placeholder = { Text("Nama kategori kustom...") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.weight(1f)
+                        )
+                        Button(
+                            onClick = {
+                                val trimmed = newCategoryName.trim()
+                                if (trimmed.isNotEmpty()) {
+                                    isSavingMenu = false
+                                    pendingCategoryName = trimmed
+                                    viewModel.saveCategory(null, trimmed, null)
+                                    newCategoryName = ""
+                                    showAddCategoryInput = false
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = MarineTeal),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.height(52.dp)
+                        ) {
+                            Text("Simpan", color = Color.White, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.heightIn(max = 340.dp)
+                ) {
+                    items(combinedCategories) { (catName, catId) ->
+                        val isSelected = catId != null && catId == selectedCategoryId
+                        Card(
+                            onClick = {
+                                if (catId != null) {
+                                    selectedCategoryId = catId
+                                    showCategorySheet = false
+                                } else {
+                                    isSavingMenu = false
+                                    pendingCategoryName = catName
+                                    viewModel.saveCategory(null, catName, null)
+                                }
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (isSelected) SeaTintSoft else SeafoamLight
+                            ),
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = if (isSelected) MarineTeal else SeaTintSoft
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = catName,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isSelected) OceanBlueDark else SeaTextDark
+                                )
+                                if (isSelected) {
+                                    Icon(
+                                        imageVector = Icons.Default.CheckCircle,
+                                        contentDescription = null,
+                                        tint = MarineTeal
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+===== KategoriMenuScreen.kt =====
+package com.example.pelayanankasir.view.menu
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.pelayanankasir.data.model.MenuCategoryDto
+import com.example.pelayanankasir.ui.theme.*
+import com.example.pelayanankasir.viewmodel.AppViewModelProvider
+import com.example.pelayanankasir.viewmodel.MenuViewModel
+
+@Composable
+fun KategoriMenuScreen(
+    onBack: () -> Unit,
+    viewModel: MenuViewModel = viewModel(factory = AppViewModelProvider.Factory)
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    var showDialog by remember { mutableStateOf(false) }
+    var editingCategory by remember { mutableStateOf<MenuCategoryDto?>(null) }
+    var nameInput by remember { mutableStateOf("") }
+    var descInput by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        viewModel.loadCategories()
+    }
+
+    Scaffold(
+        topBar = {
+            KasirTopBar(
+                title = "Kategori Menu",
+                subtitle = "Kelompok makanan & minuman",
+                onBack = onBack
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = {
+                    editingCategory = null
+                    nameInput = ""
+                    descInput = ""
+                    showDialog = true
+                },
+                containerColor = MarineTeal,
+                contentColor = Color.White
+            ) {
+                Icon(Icons.Default.Add, contentDescription = "Tambah Kategori")
+            }
+        },
+        containerColor = SeafoamLight
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            StatusBanner(errorMessage = uiState.errorMessage, successMessage = uiState.actionMessage)
+
+            if (uiState.categories.isEmpty()) {
+                EmptyDataView(
+                    title = "Belum Ada Kategori Menu",
+                    subtitle = "Contoh: Makanan Berat, Lauk Pauk, Minuman Dingin, Gorengan."
+                )
+            } else {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(uiState.categories, key = { it.id }) { cat ->
+                        Card(
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(containerColor = SeaCardBg)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(cat.name, fontWeight = FontWeight.Bold, color = SeaTextDark)
+                                    if (!cat.description.isNullOrBlank()) {
+                                        Text(cat.description, style = MaterialTheme.typography.bodySmall, color = SeaTextDark.copy(alpha = 0.72f))
+                                    }
+                                }
+                                Row {
+                                    IconButton(onClick = {
+                                        editingCategory = cat
+                                        nameInput = cat.name
+                                        descInput = cat.description ?: ""
+                                        showDialog = true
+                                    }) {
+                                        Icon(Icons.Default.Edit, contentDescription = "Edit", tint = InfoBlue)
+                                    }
+                                    IconButton(onClick = { viewModel.deleteCategory(cat.id) }) {
+                                        Icon(Icons.Default.DeleteOutline, contentDescription = "Hapus", tint = CoralRed)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showDialog) {
+        AlertDialog(
+            onDismissRequest = { showDialog = false },
+            title = { Text(if (editingCategory == null) "Kategori Baru" else "Ubah Kategori") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = nameInput,
+                        onValueChange = { nameInput = it },
+                        label = { Text("Nama Kategori *") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = descInput,
+                        onValueChange = { descInput = it },
+                        label = { Text("Deskripsi (Opsional)") }
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.saveCategory(editingCategory?.id, nameInput, descInput)
+                        showDialog = false
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MarineTeal)
+                ) {
+                    Text("Simpan")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDialog = false }) { Text("Batal") }
+            }
+        )
+    }
+}
+
+
+===== KelolaKasirScreen.kt =====
+package com.example.pelayanankasir.view.pengaturan
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.pelayanankasir.ui.theme.*
+import com.example.pelayanankasir.viewmodel.AppViewModelProvider
+import com.example.pelayanankasir.viewmodel.PengaturanViewModel
+
+@Composable
+fun KelolaKasirScreen(
+    onBack: () -> Unit,
+    viewModel: PengaturanViewModel = viewModel(factory = AppViewModelProvider.Factory)
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    var showAddDialog by remember { mutableStateOf(false) }
+    var name by remember { mutableStateOf("") }
+    var username by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        viewModel.loadKasirUsers()
+    }
+
+    Scaffold(
+        topBar = {
+            KasirTopBar(
+                title = "Kelola Akun Kasir",
+                subtitle = "Daftar pengguna warung",
+                onBack = onBack
+            )
+        },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = {
+                    name = ""
+                    username = ""
+                    password = ""
+                    showAddDialog = true
+                },
+                containerColor = MarineTeal,
+                contentColor = Color.White,
+                icon = { Icon(Icons.Default.PersonAdd, contentDescription = null) },
+                text = { Text("Tambah Kasir") }
+            )
+        },
+        containerColor = SeafoamLight
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            StatusBanner(errorMessage = uiState.errorMessage, successMessage = uiState.actionMessage)
+
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(uiState.users, key = { it.id }) { user ->
+                    Card(
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = SeaCardBg)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(user.name, fontWeight = FontWeight.Bold)
+                                    RoleBadge(role = user.role)
+                                }
+                                Text("@${user.username}", style = MaterialTheme.typography.bodySmall, color = SeaTextDark.copy(alpha = 0.72f))
+                            }
+                            if (!user.role.equals("Pemilik", ignoreCase = true)) {
+                                Switch(
+                                    checked = user.isActive,
+                                    onCheckedChange = { viewModel.toggleUserStatus(user) }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showAddDialog) {
+        var localError by remember { mutableStateOf<String?>(null) }
+
+        AlertDialog(
+            onDismissRequest = { showAddDialog = false },
+            title = { Text("Buat Akun Kasir Baru") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = {
+                            name = it
+                            localError = null
+                        },
+                        singleLine = true,
+                        label = { Text("Nama Kasir *") }
+                    )
+                    OutlinedTextField(
+                        value = username,
+                        onValueChange = {
+                            username = it
+                            localError = null
+                        },
+                        singleLine = true,
+                        label = { Text("Username *") }
+                    )
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = {
+                            password = it
+                            localError = null
+                        },
+                        singleLine = true,
+                        label = { Text("Password (min. 8) *") },
+                        visualTransformation = PasswordVisualTransformation()
+                    )
+                    if (localError != null) {
+                        Text(
+                            text = localError!!,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val cleanName = name.trim()
+                        val cleanUsername = username.trim()
+                        if (cleanName.isBlank() || cleanUsername.isBlank() || password.length < 8) {
+                            localError = "Nama, username, dan password (min. 8 karakter) wajib diisi"
+                        } else {
+                            viewModel.clearMessage()
+                            viewModel.createKasir(cleanName, cleanUsername, password)
+                            showAddDialog = false
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MarineTeal)
+                ) {
+                    Text("Simpan Kasir")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAddDialog = false }) { Text("Batal") }
+            }
+        )
+    }
+}
+===== MenuViewModel.kt =====
+package com.example.pelayanankasir.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.pelayanankasir.data.model.MenuCategoryDto
+import com.example.pelayanankasir.data.model.MenuDto
+import com.example.pelayanankasir.data.repository.KategoriMenuRepository
+import com.example.pelayanankasir.data.repository.MenuRepository
+import com.example.pelayanankasir.data.repository.NetworkResult
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class MenuUiState(
+    val isLoading: Boolean = false,
+    val categories: List<MenuCategoryDto> = emptyList(),
+    val menus: List<MenuDto> = emptyList(),
+    val searchQuery: String = "",
+    val selectedCategoryId: Long? = null,
+    val selectedAvailability: String? = null,
+    val errorMessage: String? = null,
+    val actionMessage: String? = null,
+    val isSaveSuccess: Boolean = false
+)
+
+class MenuViewModel(
+    private val menuRepository: MenuRepository,
+    private val kategoriMenuRepository: KategoriMenuRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(MenuUiState())
+    val uiState: StateFlow<MenuUiState> = _uiState.asStateFlow()
+
+    init {
+        refreshAll()
+    }
+
+    fun refreshAll() {
+        loadCategories()
+        loadMenus()
+    }
+
+    fun loadCategories(search: String? = null) {
+        viewModelScope.launch {
+            when (val res = kategoriMenuRepository.getAll(search)) {
+                is NetworkResult.Success -> {
+                    _uiState.update { it.copy(categories = res.data) }
+                }
+                is NetworkResult.Error -> {
+                    _uiState.update { it.copy(errorMessage = res.message) }
+                }
+            }
+        }
+    }
+
+    fun loadMenus() {
+        val state = _uiState.value
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            val statusFilter = state.selectedAvailability?.replaceFirstChar { it.uppercase() }
+            when (
+                val res = menuRepository.getMenus(
+                    search = state.searchQuery.takeIf { it.isNotBlank() },
+                    categoryId = state.selectedCategoryId,
+                    status = statusFilter
+                )
+            ) {
+                is NetworkResult.Success -> {
+                    _uiState.update { it.copy(isLoading = false, menus = res.data) }
+                }
+                is NetworkResult.Error -> {
+                    _uiState.update { it.copy(isLoading = false, errorMessage = res.message) }
+                }
+            }
+        }
+    }
+
+    fun onSearchChange(query: String) {
+        _uiState.update { it.copy(searchQuery = query) }
+        loadMenus()
+    }
+
+    fun onFilterCategory(categoryId: Long?) {
+        _uiState.update { it.copy(selectedCategoryId = categoryId) }
+        loadMenus()
+    }
+
+    fun onFilterAvailability(availability: String?) {
+        _uiState.update { it.copy(selectedAvailability = availability) }
+        loadMenus()
+    }
+
+    fun saveCategory(id: Long?, name: String, description: String?) {
+        if (name.isBlank()) {
+            _uiState.update { it.copy(errorMessage = "Nama kategori wajib diisi.") }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            val res = if (id == null || id == 0L) {
+                kategoriMenuRepository.create(name.trim(), description?.trim()?.takeIf { it.isNotBlank() })
+            } else {
+                kategoriMenuRepository.update(id, name.trim(), description?.trim()?.takeIf { it.isNotBlank() })
+            }
+            when (res) {
+                is NetworkResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            actionMessage = "Kategori berhasil disimpan",
+                            isSaveSuccess = true
+                        )
+                    }
+                    loadCategories()
+                }
+                is NetworkResult.Error -> {
+                    _uiState.update { it.copy(isLoading = false, errorMessage = res.message) }
+                }
+            }
+        }
+    }
+
+    fun deleteCategory(id: Long) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            when (val res = kategoriMenuRepository.delete(id)) {
+                is NetworkResult.Success -> {
+                    _uiState.update { it.copy(isLoading = false, actionMessage = "Kategori berhasil dinonaktifkan.") }
+                    loadCategories()
+                }
+                is NetworkResult.Error -> {
+                    _uiState.update { it.copy(isLoading = false, errorMessage = res.message) }
+                }
+            }
+        }
+    }
+
+    fun saveMenu(
+        id: Long?,
+        categoryId: Long,
+        name: String,
+        description: String?,
+        sellingPriceText: String,
+        costPriceText: String,
+        availability: String,
+        imagePath: String? = null
+    ) {
+        val sellingPrice = sellingPriceText.toDoubleOrNull()
+        val costPrice = costPriceText.takeIf { it.isNotBlank() }?.toDoubleOrNull()
+
+        if (categoryId <= 0L) {
+            _uiState.update { it.copy(errorMessage = "Pilih kategori menu terlebih dahulu.") }
+            return
+        }
+        if (name.isBlank()) {
+            _uiState.update { it.copy(errorMessage = "Nama menu wajib diisi.") }
+            return
+        }
+        if (sellingPrice == null || sellingPrice <= 0.0) {
+            _uiState.update { it.copy(errorMessage = "Harga jual harus lebih dari Rp0 (REQ-MNU-06).") }
+            return
+        }
+        if (costPrice != null && costPrice < 0.0) {
+            _uiState.update { it.copy(errorMessage = "Harga modal tidak boleh negatif.") }
+            return
+        }
+
+        val statusFormatted = if (availability.equals("habis", ignoreCase = true)) "Habis" else "Tersedia"
+        val cleanName = name.trim()
+        val cleanDesc = description?.trim()?.takeIf { it.isNotBlank() }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null, isSaveSuccess = false) }
+            val res = if (id == null || id == 0L) {
+                menuRepository.createMenu(
+                    categoryId = categoryId,
+                    name = cleanName,
+                    sellingPrice = sellingPrice,
+                    costPrice = costPrice,
+                    status = statusFormatted,
+                    description = cleanDesc,
+                    imagePath = imagePath
+                )
+            } else {
+                menuRepository.updateMenu(
+                    id = id,
+                    categoryId = categoryId,
+                    name = cleanName,
+                    sellingPrice = sellingPrice,
+                    costPrice = costPrice,
+                    status = statusFormatted,
+                    description = cleanDesc,
+                    imagePath = imagePath
+                )
+            }
+            when (res) {
+                is NetworkResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            actionMessage = "Menu berhasil disimpan",
+                            isSaveSuccess = true
+                        )
+                    }
+                    loadMenus()
+                }
+                is NetworkResult.Error -> {
+                    _uiState.update { it.copy(isLoading = false, errorMessage = res.message) }
+                }
+            }
+        }
+    }
+
+    fun deleteMenu(id: Long) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            when (val res = menuRepository.deleteMenu(id)) {
+                is NetworkResult.Success -> {
+                    _uiState.update { it.copy(isLoading = false, actionMessage = "Menu berhasil dinonaktifkan.") }
+                    loadMenus()
+                }
+                is NetworkResult.Error -> {
+                    _uiState.update { it.copy(isLoading = false, errorMessage = res.message) }
+                }
+            }
+        }
+    }
+
+    fun clearMessage() {
+        _uiState.update { it.copy(errorMessage = null, actionMessage = null, isSaveSuccess = false) }
+    }
+}
+===== PengaturanViewModel.kt =====
+package com.example.pelayanankasir.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.pelayanankasir.data.model.ActivityLogDto
+import com.example.pelayanankasir.data.model.UserDto
+import com.example.pelayanankasir.data.repository.AuthRepository
+import com.example.pelayanankasir.data.repository.LaporanRepository
+import com.example.pelayanankasir.data.repository.NetworkResult
+import com.example.pelayanankasir.data.repository.UserRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class PengaturanUiState(
+    val isLoading: Boolean = false,
+    val users: List<UserDto> = emptyList(),
+    val activityLogs: List<ActivityLogDto> = emptyList(),
+    val errorMessage: String? = null,
+    val actionMessage: String? = null,
+    val isLoggedOut: Boolean = false
+)
+
+class PengaturanViewModel(
+    private val authRepository: AuthRepository,
+    private val userRepository: UserRepository,
+    private val laporanRepository: LaporanRepository
+) : ViewModel() {
+
+    val currentUser: StateFlow<UserDto?> = authRepository.currentUserFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private val _uiState = MutableStateFlow(PengaturanUiState())
+    val uiState: StateFlow<PengaturanUiState> = _uiState.asStateFlow()
+
+    fun loadKasirUsers() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            when (val res = userRepository.getUsers()) {
+                is NetworkResult.Success -> {
+                    _uiState.update { it.copy(isLoading = false, users = res.data) }
+                }
+                is NetworkResult.Error -> {
+                    _uiState.update { it.copy(isLoading = false, errorMessage = res.message) }
+                }
+            }
+        }
+    }
+
+    fun createKasir(name: String, username: String, password: String) {
+        val cleanName = name.trim()
+        val cleanUsername = username.trim()
+        if (cleanName.isBlank() || cleanUsername.isBlank() || password.length < 8) {
+            _uiState.update {
+                it.copy(errorMessage = "Nama, username, dan password (min. 8 karakter) wajib diisi")
+            }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            when (val res = userRepository.createKasir(cleanName, cleanUsername, password)) {
+                is NetworkResult.Success -> {
+                    _uiState.update {
+                        it.copy(isLoading = false, actionMessage = "Akun Kasir berhasil dibuat")
+                    }
+                    loadKasirUsers()
+                }
+                is NetworkResult.Error -> {
+                    _uiState.update { it.copy(isLoading = false, errorMessage = res.message) }
+                }
+            }
+        }
+    }
+
+    fun toggleUserStatus(user: UserDto) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            when (
+                val res = userRepository.updateUserStatus(
+                    id = user.id,
+                    isActive = !user.isActive
+                )
+            ) {
+                is NetworkResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            actionMessage = if (!user.isActive) "Akun diaktifkan" else "Akun dinonaktifkan"
+                        )
+                    }
+                    loadKasirUsers()
+                }
+                is NetworkResult.Error -> {
+                    _uiState.update { it.copy(isLoading = false, errorMessage = res.message) }
+                }
+            }
+        }
+    }
+
+    fun loadActivityLogs() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            when (val res = laporanRepository.getActivityLogs()) {
+                is NetworkResult.Success -> {
+                    _uiState.update { it.copy(isLoading = false, activityLogs = res.data) }
+                }
+                is NetworkResult.Error -> {
+                    _uiState.update { it.copy(isLoading = false, errorMessage = res.message) }
+                }
+            }
+        }
+    }
+
+    fun logout() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            authRepository.logout()
+            _uiState.update { it.copy(isLoading = false, isLoggedOut = true) }
+        }
+    }
+
+    fun clearMessage() = _uiState.update { it.copy(errorMessage = null, actionMessage = null) }
+}
